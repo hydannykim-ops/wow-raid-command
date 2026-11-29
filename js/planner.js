@@ -364,6 +364,7 @@
     steps = Array.isArray(saved?.steps) && saved.steps.length ? saved.steps : defaultSteps();
     stepId = saved?.stepId && steps.some((s) => s.id === saved.stepId) ? saved.stepId : steps[0].id;
     boardMapId = saved?.mapId || null;
+    claimUntaggedBoardObjects();
     boardBossId = slot;
     selectedObjIds.clear();
     handlePreviewId = null;
@@ -1809,6 +1810,42 @@
     return steps.find((s) => s.id === stepId) || steps[0];
   }
 
+  function multiMapBoard() {
+    return (global.BoardAssets?.bossMapEntries?.(bossId) || []).length > 1;
+  }
+
+  function activeBoardMapId() {
+    const entries = global.BoardAssets?.bossMapEntries?.(bossId) || [];
+    if (!entries.length) return null;
+    if (entries.some((m) => m.id === boardMapId)) return boardMapId;
+    return entries[0].id;
+  }
+
+  /** 맵이 여러 개인 보스는 아이콘·그림이 지금 보고 있는 맵에만 남는다 */
+  function stampMap(obj) {
+    if (obj && multiMapBoard()) obj.mapId = activeBoardMapId();
+    return obj;
+  }
+
+  function onActiveMap(obj) {
+    if (!multiMapBoard()) return true;
+    return obj?.mapId === activeBoardMapId();
+  }
+
+  function mapObjects(step) {
+    return ((step || currentStep())?.objects || []).filter(onActiveMap);
+  }
+
+  function claimUntaggedBoardObjects() {
+    if (!multiMapBoard()) return;
+    const home = activeBoardMapId();
+    steps.forEach((step) => {
+      (step.objects || []).forEach((obj) => {
+        if (obj && !obj.mapId) obj.mapId = home;
+      });
+    });
+  }
+
   function defaultSteps() {
     return [
       { id: uid("step"), name: t("1페이즈", "Phase 1"), notes: "", objects: [] },
@@ -3217,7 +3254,11 @@
       return;
     }
     if (act === "board-map") {
-      boardMapId = id || null;
+      if (!id || id === boardMapId) return;
+      boardMapId = id;
+      selectedObjIds.clear();
+      handlePreviewId = null;
+      dropTextEditor();
       renderBoardChrome();
       drawBoard();
       saveState();
@@ -3418,8 +3459,10 @@
     }
     if (act === "clear-step") {
       pushUndo();
-      currentStep().objects = [];
+      const step = currentStep();
+      step.objects = multiMapBoard() ? (step.objects || []).filter((o) => !onActiveMap(o)) : [];
       selectedObjIds.clear();
+      handlePreviewId = null;
       drawBoard();
       saveState();
       return;
@@ -3716,7 +3759,7 @@
         o.x = (o.x ?? 0) + offset;
         o.y = (o.y ?? 0) + offset;
       }
-      return o;
+      return stampMap(o);
     });
     currentStep().objects.push(...created);
     selectedObjIds = new Set(created.map((o) => o.id));
@@ -6793,7 +6836,7 @@
         undoStack.pop();
         return;
       }
-      currentStep().objects.push(obj);
+      currentStep().objects.push(stampMap(obj));
       handlePreviewId = null;
       selectAfterCreate(obj);
       drawBoard();
@@ -6810,7 +6853,7 @@
         return;
       }
       pushUndo();
-      const obj = { id: uid("obj"), type: "text", x: p.x, y: p.y, color: boardColor, label: "", scale: 16, rot: 0 };
+      const obj = stampMap({ id: uid("obj"), type: "text", x: p.x, y: p.y, color: boardColor, label: "", scale: 16, rot: 0 });
       currentStep().objects.push(obj);
       selectAfterCreate(obj);
       beginTextEditor(obj, { focus: true, fresh: true });
@@ -6912,7 +6955,7 @@
       const stroke = drawingPen;
       drawingPen = null;
       if (!stroke.points || stroke.points.length < 2) undoStack.pop();
-      else currentStep().objects.push(stroke);
+      else currentStep().objects.push(stampMap(stroke));
       drawBoard();
       updateBoardCursor();
       saveState();
@@ -6922,7 +6965,7 @@
       const box = normalizeMarquee(marquee);
       const bigEnough = Math.abs(marquee.x2 - marquee.x1) > 3 || Math.abs(marquee.y2 - marquee.y1) > 3;
       if (bigEnough) {
-        const hits = (currentStep()?.objects || []).filter((o) => {
+        const hits = mapObjects().filter((o) => {
           const b = objBounds(o);
           return b && rectsIntersect(box, b);
         });
@@ -6954,7 +6997,7 @@
     drawing = null;
     const obj = shapeFromDraft(d);
     if (obj) {
-      currentStep().objects.push(obj);
+      currentStep().objects.push(stampMap(obj));
       selectAfterCreate(obj);
     } else undoStack.pop();
     drawBoard();
@@ -7015,7 +7058,7 @@
   }
 
   function hitTest(x, y) {
-    const objs = currentStep()?.objects || [];
+    const objs = mapObjects();
     for (let i = objs.length - 1; i >= 0; i--) {
       const o = objs[i];
       if (o.type === "circle" || o.type === "token") {
@@ -7321,7 +7364,7 @@
     ctx.save();
     ctx.scale(scale, scale);
     drawArena(ctx);
-    const objs = [...(currentStep()?.objects || [])];
+    const objs = mapObjects();
     if (drawing) {
       const live = shapeFromDraft(drawing);
       if (live) objs.push(live);
