@@ -289,27 +289,296 @@
     ],
   };
 
-  // BOSS_UNITS 미등록 보스: 네임드(없으면 보스 초상화) + 쫄(add) 이벤트 스킬 아이콘으로 구성
+  // 도감에서 모델을 누를 때 넘어가는 생명체. 아이콘은 그 쫄의 대표 스킬.
+    const JOURNAL_CREATURES = {
+    "nekzali": [
+      {
+        "id": "journal-6155",
+        "name": "Nek'zali",
+        "nameKo": "네크잘리",
+        "iconUrl": null
+      },
+      {
+        "id": "journal-6190",
+        "name": "Restless Amani",
+        "nameKo": "잠 못 드는 아마니",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/spell_shadow_animatedead.jpg"
+      },
+      {
+        "id": "journal-6191",
+        "name": "Latent Cultist",
+        "nameKo": "잠복한 이교도",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv_hextrollpet_blue.jpg"
+      },
+      {
+        "id": "journal-6192",
+        "name": "Echo of Jawae",
+        "nameKo": "자웨이의 메아리",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/ability_necrolord_fleshcraft.jpg"
+      }
+    ],
+    "entombed-sentinels": [
+      {
+        "id": "journal-6181",
+        "name": "Breath of Ula'tek",
+        "nameKo": "울라텍의 숨결",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv_ability_poison_groundstate.jpg"
+      },
+      {
+        "id": "journal-6180",
+        "name": "Blood of Ula'tek",
+        "nameKo": "울라텍의 피",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/spell_shadow_bloodboil.jpg"
+      }
+    ],
+    "lost-explorers": [
+      {
+        "id": "journal-6196",
+        "name": "Mor'zahi",
+        "nameKo": "모르자히",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv_hextrollpet_red.jpg"
+      },
+      {
+        "id": "journal-6195",
+        "name": "Scrollsage Epu",
+        "nameKo": "두루마리현자 에푸",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/spell_fire_firebolt02.jpg"
+      },
+      {
+        "id": "journal-6193",
+        "name": "First Mate Nema",
+        "nameKo": "일등항해사 네마",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/spell_winston_bubble.jpg"
+      },
+      {
+        "id": "journal-6194",
+        "name": "Trader Gebbo",
+        "nameKo": "무역상 게보",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv_crate_01.jpg"
+      }
+    ],
+    "vashnik": [
+      {
+        "id": "journal-6170",
+        "name": "Vashnik the Malignant",
+        "nameKo": "악성의 바쉬니크",
+        "iconUrl": null
+      },
+      {
+        "id": "journal-6168",
+        "name": "Clotting Venom",
+        "nameKo": "엉겨 붙는 맹독",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv_10_elementalcombinedfoozles_blood.jpg"
+      },
+      {
+        "id": "journal-6171",
+        "name": "Shrouded Venom",
+        "nameKo": "가려진 맹독",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv12_apextalent_priest_voidshield.jpg"
+      },
+      {
+        "id": "journal-6169",
+        "name": "Burning Venom",
+        "nameKo": "타오르는 맹독",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/ability_rhyolith_magmaflow_wave.jpg"
+      }
+    ],
+    "sszorak": [
+      {
+        "id": "journal-6128",
+        "name": "Sszorak",
+        "nameKo": "스조라크",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/trade_engineering.jpg"
+      }
+    ],
+    "twin-fangs": [
+      {
+        "id": "journal-6151",
+        "name": "Vexhul",
+        "nameKo": "벡스훌",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv_ability_poison_beam.jpg"
+      },
+      {
+        "id": "journal-6150",
+        "name": "Ithraz",
+        "nameKo": "이스라즈",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv_artifact_corruptedbloodofzakajz.jpg"
+      },
+      {
+        "id": "journal-6234",
+        "name": "Spawn of Vexhul",
+        "nameKo": "벡스훌의 자손",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/spell_deathvortex.jpg"
+      },
+      {
+        "id": "journal-6237",
+        "name": "Barbed Bulwark",
+        "nameKo": "가시 돋친 보루",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/artifactability_blooddeathknight_umbilicuseternus.jpg"
+      },
+      {
+        "id": "journal-6236",
+        "name": "Broodling of Ithraz",
+        "nameKo": "이스라즈의 자식",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/spell_shadow_corpseexplode.jpg"
+      }
+    ],
+    "coiled-altar": [
+      {
+        "id": "journal-6184",
+        "name": "Zul'jan",
+        "nameKo": "줄잔",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/ability_warlock_shadowflame.jpg"
+      },
+      {
+        "id": "journal-6182",
+        "name": "Hex Lord Malacrass",
+        "nameKo": "사술 군주 말라크라스",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/spell_nzinsanity_fearofdeath.jpg"
+      },
+      {
+        "id": "journal-6183",
+        "name": "Manifestation of Dread",
+        "nameKo": "두려움의 현신",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/ability_fixated_state_purple.jpg"
+      },
+      {
+        "id": "journal-6231",
+        "name": "Spiteful Soulcoiler",
+        "nameKo": "원한에 찬 영혼살무사",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/trade_engineering.jpg"
+      },
+      {
+        "id": "journal-6185",
+        "name": "Fragment of Malacrass",
+        "nameKo": "말라크라스의 파편",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/spell_misc_zandalari_council_soulswap.jpg"
+      }
+    ],
+    "ulatek": [
+      {
+        "id": "journal-6186",
+        "name": "Ula'tek",
+        "nameKo": "울라텍",
+        "iconUrl": null
+      },
+      {
+        "id": "journal-6211",
+        "name": "Gore Rattle",
+        "nameKo": "선혈 방울꼬리",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/spell_shaman_earthquake.jpg"
+      },
+      {
+        "id": "journal-6188",
+        "name": "Blightscale Rawling",
+        "nameKo": "역병비늘 유체",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv_121_trinket_raid_ulatek_golemhearts_red.jpg"
+      },
+      {
+        "id": "journal-6187",
+        "name": "Blightscale Viper",
+        "nameKo": "역병비늘 살무사",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/ability_creature_poison_05.jpg"
+      },
+      {
+        "id": "journal-6229",
+        "name": "Doomscale Warden",
+        "nameKo": "파멸비늘 감시관",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv_121_trinket_raid_ulatek_ulatekclaw.jpg"
+      },
+      {
+        "id": "journal-6239",
+        "name": "Blightscale Wretch",
+        "nameKo": "역병비늘 흉물",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv_121_trinket_raid_ulatek_golemhearts_red.jpg"
+      },
+      {
+        "id": "journal-6241",
+        "name": "Blightscale Shrieker",
+        "nameKo": "역병비늘 비명꾼",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv_121_professions_fishing_eal_green.jpg"
+      },
+      {
+        "id": "journal-6201",
+        "name": "Blightscale Spawn",
+        "nameKo": "역병비늘 자손",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv_item_dragonegg_black01.jpg"
+      },
+      {
+        "id": "journal-6202",
+        "name": "Blightscale Clutch",
+        "nameKo": "역병비늘 산란무리",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv_121_trinket_dungeon_ulatek_writhe.jpg"
+      },
+      {
+        "id": "journal-6232",
+        "name": "Slithering Clutch",
+        "nameKo": "스멀거리는 산란무리",
+        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv_121_trinket_raid_ulatek_golemhearts_red.jpg"
+      }
+    ]
+  };
+
   function catalogBossUnits(bossId) {
     const api = global.RaidPlannerAPI;
     const boss = (api?.getCatalog?.()?.bosses || []).find((b) => b.id === bossId);
     if (!boss) return [];
-    const named = NAMED_UNITS[bossId];
-    const units = named
-      ? named.map((u) => ({ ...u, iconUrl: `${UNIT_DIR}${u.id}.png` }))
-      : [
-          {
-            id: "boss",
-            name: boss.name,
-            nameKo: boss.nameKo,
-            iconUrl: api.getBossIcon?.(boss) || boss.iconUrl || null,
-            color: "#ff6b72",
-          },
-        ];
+    const named = NAMED_UNITS[bossId] || [];
+    const namedByName = new Map(named.map((u) => [u.name, u]));
+    const journal = JOURNAL_CREATURES[bossId] || [];
+    const units = [];
     const seen = new Set();
+    const remember = (name) => {
+      const key = String(name || "").trim().toLowerCase();
+      if (!key || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    };
+    const isMainBoss = (name) => {
+      const bossName = String(boss.name || "").toLowerCase();
+      const creature = String(name || "").toLowerCase();
+      return bossName === creature || bossName.startsWith(creature + " ");
+    };
+
+    if (journal.length) {
+      journal.forEach((c) => {
+        if (!remember(c.name)) return;
+        const local = namedByName.get(c.name);
+        const main = isMainBoss(c.name);
+        const iconUrl = main
+          ? api.getBossIcon?.(boss) || boss.iconUrl || c.iconUrl || null
+          : local
+            ? `${UNIT_DIR}${local.id}.png`
+            : c.iconUrl || null;
+        if (!iconUrl) return;
+        units.push({
+          id: local?.id || (main ? "boss" : c.id),
+          name: main ? boss.name : c.name,
+          nameKo: main ? boss.nameKo : c.nameKo,
+          iconUrl,
+          color: local?.color || (main ? "#ff6b72" : "#f29b4b"),
+        });
+      });
+    } else {
+      const base = named.length
+        ? named.map((u) => ({ ...u, iconUrl: `${UNIT_DIR}${u.id}.png` }))
+        : [
+            {
+              id: "boss",
+              name: boss.name,
+              nameKo: boss.nameKo,
+              iconUrl: api.getBossIcon?.(boss) || boss.iconUrl || null,
+              color: "#ff6b72",
+            },
+          ];
+      base.forEach((u) => {
+        if (!remember(u.name)) return;
+        units.push(u);
+      });
+    }
+
     (boss.events || []).forEach((ev) => {
-      if (ev.type !== "add" || seen.has(ev.name)) return;
-      seen.add(ev.name);
+      if (ev.type !== "add" || !remember(ev.name)) return;
       units.push({
         id: `add-${ev.spellId || ev.id}`,
         name: ev.name,
