@@ -296,25 +296,25 @@
         "id": "journal-6155",
         "name": "Nek'zali",
         "nameKo": "네크잘리",
-        "iconUrl": null
+        "iconUrl": "assets/bosses/creatures/journal-6155.png"
       },
       {
         "id": "journal-6190",
         "name": "Restless Amani",
         "nameKo": "잠 못 드는 아마니",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/spell_shadow_animatedead.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6190.png"
       },
       {
         "id": "journal-6191",
         "name": "Latent Cultist",
         "nameKo": "잠복한 이교도",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv_hextrollpet_blue.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6191.png"
       },
       {
         "id": "journal-6192",
         "name": "Echo of Jawae",
         "nameKo": "자웨이의 메아리",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/ability_necrolord_fleshcraft.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6192.png"
       }
     ],
     "entombed-sentinels": [
@@ -322,13 +322,13 @@
         "id": "journal-6181",
         "name": "Breath of Ula'tek",
         "nameKo": "울라텍의 숨결",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv_ability_poison_groundstate.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6181.png"
       },
       {
         "id": "journal-6180",
         "name": "Blood of Ula'tek",
         "nameKo": "울라텍의 피",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/spell_shadow_bloodboil.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6180.png"
       }
     ],
     "lost-explorers": [
@@ -336,25 +336,25 @@
         "id": "journal-6196",
         "name": "Mor'zahi",
         "nameKo": "모르자히",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv_hextrollpet_red.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6196.png"
       },
       {
         "id": "journal-6195",
         "name": "Scrollsage Epu",
         "nameKo": "두루마리현자 에푸",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/spell_fire_firebolt02.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6195.png"
       },
       {
         "id": "journal-6193",
         "name": "First Mate Nema",
         "nameKo": "일등항해사 네마",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/spell_winston_bubble.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6193.png"
       },
       {
         "id": "journal-6194",
         "name": "Trader Gebbo",
         "nameKo": "무역상 게보",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv_crate_01.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6194.png"
       }
     ],
     "vashnik": [
@@ -362,25 +362,25 @@
         "id": "journal-6170",
         "name": "Vashnik the Malignant",
         "nameKo": "악성의 바쉬니크",
-        "iconUrl": null
+        "iconUrl": "assets/bosses/creatures/journal-6170.png"
       },
       {
         "id": "journal-6168",
         "name": "Clotting Venom",
         "nameKo": "엉겨 붙는 맹독",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv_10_elementalcombinedfoozles_blood.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6168.png"
       },
       {
         "id": "journal-6171",
         "name": "Shrouded Venom",
         "nameKo": "가려진 맹독",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv12_apextalent_priest_voidshield.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6171.png"
       },
       {
         "id": "journal-6169",
         "name": "Burning Venom",
         "nameKo": "타오르는 맹독",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/ability_rhyolith_magmaflow_wave.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6169.png"
       }
     ],
     "sszorak": [
@@ -388,7 +388,7 @@
         "id": "journal-6128",
         "name": "Sszorak",
         "nameKo": "스조라크",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/trade_engineering.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6128.png"
       }
     ],
     "twin-fangs": [
@@ -396,31 +396,31 @@
         "id": "journal-6151",
         "name": "Vexhul",
         "nameKo": "벡스훌",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv_ability_poison_beam.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6151.png"
       },
       {
         "id": "journal-6150",
         "name": "Ithraz",
         "nameKo": "이스라즈",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv_artifact_corruptedbloodofzakajz.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6150.png"
       },
       {
         "id": "journal-6234",
         "name": "Spawn of Vexhul",
         "nameKo": "벡스훌의 자손",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/spell_deathvortex.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6234.png"
       },
       {
         "id": "journal-6237",
         "name": "Barbed Bulwark",
         "nameKo": "가시 돋친 보루",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/artifactability_blooddeathknight_umbilicuseternus.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6237.png"
       },
       {
         "id": "journal-6236",
         "name": "Broodling of Ithraz",
         "nameKo": "이스라즈의 자식",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/spell_shadow_corpseexplode.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6236.png"
       }
     ],
     "coiled-altar": [
@@ -428,31 +428,31 @@
         "id": "journal-6184",
         "name": "Zul'jan",
         "nameKo": "줄잔",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/ability_warlock_shadowflame.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6184.png"
       },
       {
         "id": "journal-6182",
         "name": "Hex Lord Malacrass",
         "nameKo": "사술 군주 말라크라스",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/spell_nzinsanity_fearofdeath.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6182.png"
       },
       {
         "id": "journal-6183",
         "name": "Manifestation of Dread",
         "nameKo": "두려움의 현신",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/ability_fixated_state_purple.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6183.png"
       },
       {
         "id": "journal-6231",
         "name": "Spiteful Soulcoiler",
         "nameKo": "원한에 찬 영혼살무사",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/trade_engineering.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6231.png"
       },
       {
         "id": "journal-6185",
         "name": "Fragment of Malacrass",
         "nameKo": "말라크라스의 파편",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/spell_misc_zandalari_council_soulswap.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6185.png"
       }
     ],
     "ulatek": [
@@ -460,61 +460,61 @@
         "id": "journal-6186",
         "name": "Ula'tek",
         "nameKo": "울라텍",
-        "iconUrl": null
+        "iconUrl": "assets/bosses/creatures/journal-6186.png"
       },
       {
         "id": "journal-6211",
         "name": "Gore Rattle",
         "nameKo": "선혈 방울꼬리",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/spell_shaman_earthquake.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6211.png"
       },
       {
         "id": "journal-6188",
         "name": "Blightscale Rawling",
         "nameKo": "역병비늘 유체",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv_121_trinket_raid_ulatek_golemhearts_red.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6188.png"
       },
       {
         "id": "journal-6187",
         "name": "Blightscale Viper",
         "nameKo": "역병비늘 살무사",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/ability_creature_poison_05.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6187.png"
       },
       {
         "id": "journal-6229",
         "name": "Doomscale Warden",
         "nameKo": "파멸비늘 감시관",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv_121_trinket_raid_ulatek_ulatekclaw.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6229.png"
       },
       {
         "id": "journal-6239",
         "name": "Blightscale Wretch",
         "nameKo": "역병비늘 흉물",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv_121_trinket_raid_ulatek_golemhearts_red.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6239.png"
       },
       {
         "id": "journal-6241",
         "name": "Blightscale Shrieker",
         "nameKo": "역병비늘 비명꾼",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv_121_professions_fishing_eal_green.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6241.png"
       },
       {
         "id": "journal-6201",
         "name": "Blightscale Spawn",
         "nameKo": "역병비늘 자손",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv_item_dragonegg_black01.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6201.png"
       },
       {
         "id": "journal-6202",
         "name": "Blightscale Clutch",
         "nameKo": "역병비늘 산란무리",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv_121_trinket_dungeon_ulatek_writhe.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6202.png"
       },
       {
         "id": "journal-6232",
         "name": "Slithering Clutch",
         "nameKo": "스멀거리는 산란무리",
-        "iconUrl": "https://wow.zamimg.com/images/wow/icons/large/inv_121_trinket_raid_ulatek_golemhearts_red.jpg"
+        "iconUrl": "assets/bosses/creatures/journal-6232.png"
       }
     ]
   };
