@@ -1300,11 +1300,12 @@ body.rp-tl-dragging .rp-track-lane{cursor:grabbing}
 .rp-notes{width:100%;resize:vertical;background:#0d141d;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px;min-height:140px}
 .rp-notes[readonly]{cursor:default;opacity:.95}
 .rp-step-name{flex:1;min-width:0;font-size:12px;font-weight:700;color:var(--text)}
+button.rp-step-name{text-align:left;background:transparent;border:0;padding:0;cursor:pointer}
 .rp-share-url{width:100%;background:#0d141d;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:12px}
 .rp-shell.rp-share-view #rpTabCd{display:none}
 .rp-shell.rp-share-view .rp-board{grid-template-columns:1fr 240px}
 .rp-shell.rp-share-view .rp-board-side{display:none}
-.rp-shell.rp-share-view .rp-map-variants{pointer-events:none}
+.rp-shell.rp-share-view .rp-map-variants{pointer-events:auto}
 
 /* 오더 그림판: 한 화면에 맞추고 좌/우 패널만 내부 스크롤 */
 .app.rp-fit-board{max-width:1760px;height:100dvh;overflow:hidden;display:flex;flex-direction:column;padding-top:12px;padding-bottom:12px;box-sizing:border-box}
