@@ -3458,7 +3458,23 @@
       saveState();
       return;
     }
-    if (act === "step-map") return;
+    if (act === "step-map") {
+      if (shareReadonly) return;
+      const step = steps.find((s) => s.id === id);
+      const mapId = resolveBoardMapId(bossId, btn.dataset.map);
+      if (!step || !mapId || (step.mapId === mapId && stepId === step.id)) return;
+      if (typeof finishTextEditor === "function") finishTextEditor();
+      step.mapId = mapId;
+      stepId = step.id;
+      boardMapId = mapId;
+      selectedObjIds.clear();
+      handlePreviewId = null;
+      if (typeof dropTextEditor === "function") dropTextEditor();
+      renderBoardChrome();
+      drawBoard();
+      saveState();
+      return;
+    }
     if (act === "step") {
       if (id === stepId) return;
       if (typeof finishTextEditor === "function") finishTextEditor();
@@ -6118,16 +6134,16 @@
       stepsBox.innerHTML = steps
         .map((s) => {
           const on = s.id === stepId;
+          const mapLabel = (m) => escapeAttr(langRef() === "ko" ? m.labelKo : m.labelEn);
           const mapSelect =
             mapEntries.length > 1
-              ? `<select class="rp-step-map" data-rp="step-map" data-id="${s.id}" aria-label="${escapeAttr(t("맵", "Map"))}" ${
-                  shareReadonly ? "disabled" : ""
-                }>${mapEntries
+              ? `<div class="rp-step-maps">${mapEntries
                   .map((m) => {
-                    const label = langRef() === "ko" ? m.labelKo : m.labelEn;
-                    return `<option value="${escapeAttr(m.id)}" ${s.mapId === m.id ? "selected" : ""}>${escapeAttr(label)}</option>`;
+                    const picked = s.mapId === m.id ? " on" : "";
+                    if (shareReadonly) return `<span class="rp-step-map${picked}">${mapLabel(m)}</span>`;
+                    return `<button type="button" class="rp-step-map${picked}" data-rp="step-map" data-id="${s.id}" data-map="${escapeAttr(m.id)}">${mapLabel(m)}</button>`;
                   })
-                  .join("")}</select>`
+                  .join("")}</div>`
               : "";
           if (shareReadonly) {
             return `<div class="rp-step ${on ? "on" : ""}">
