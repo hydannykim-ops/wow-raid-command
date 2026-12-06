@@ -350,14 +350,44 @@
   let textEditor = null; // { id, fresh, original, undoPushed, closing }
   let boardPainting = false;
   let textEditorRepaint = false;
-  let boardMapId = null; // 다중 맵(울라텍 페이즈 등) 선택 id
-  /** 보스별 오더 그림판. 현재 보스 보드는 steps/stepId/boardMapId 에 있고, 나머지 보스는 여기 보관 */
+  let boardMapId = null; // 현재 스텝이 쓰는 페이즈 맵
+  /** 보스별 오더 그림판. 스텝은 공유하고, 맵은 각 스텝의 mapId */
   let boardsByBoss = {};
   let boardBossId = null;
+
+  function bossMapList(boss) {
+    return global.BoardAssets?.bossMapEntries?.(boss) || [];
+  }
+
+  function resolveBoardMapId(boss, mapId) {
+    const entries = bossMapList(boss);
+    if (entries.length > 1) {
+      if (entries.some((m) => m.id === mapId)) return mapId;
+      return entries[0].id;
+    }
+    return entries[0]?.id || null;
+  }
+
+  function syncActiveMapFromStep() {
+    const entries = bossMapList(bossId);
+    if (entries.length > 1) {
+      const fallback = resolveBoardMapId(bossId, boardMapId || null);
+      steps.forEach((s) => {
+        if (!entries.some((m) => m.id === s.mapId)) s.mapId = fallback;
+      });
+      boardMapId = currentStep()?.mapId || fallback;
+      return;
+    }
+    boardMapId = entries[0]?.id || null;
+    steps.forEach((s) => {
+      s.mapId = null;
+    });
+  }
 
   function syncBossBoard() {
     const slot = planSlotId();
     if (boardBossId === slot) return;
+    if (typeof finishTextEditor === "function") finishTextEditor();
     if (boardBossId) boardsByBoss[boardBossId] = { steps, stepId, mapId: boardMapId };
     const saved = boardsByBoss[slot] || (wclDifficulty === 5 ? boardsByBoss[bossId] : null);
     delete boardsByBoss[slot];
@@ -366,8 +396,10 @@
     boardMapId = saved?.mapId || null;
     claimUntaggedBoardObjects();
     boardBossId = slot;
+    syncActiveMapFromStep();
     selectedObjIds.clear();
     handlePreviewId = null;
+    if (typeof dropTextEditor === "function") dropTextEditor();
     undoStack = [];
     redoStack = [];
     drawing = null;
@@ -375,6 +407,20 @@
     dragging = null;
     marquee = null;
     erasing = null;
+  }
+
+  function switchBoardMap(nextId) {
+    const resolved = resolveBoardMapId(bossId, nextId);
+    const step = currentStep();
+    if (!step || !resolved || step.mapId === resolved) return;
+    step.mapId = resolved;
+    boardMapId = resolved;
+    selectedObjIds.clear();
+    handlePreviewId = null;
+    dropTextEditor();
+    renderBoardChrome();
+    drawBoard();
+    saveState();
   }
   const iconCache = new Map();
 
@@ -3254,14 +3300,7 @@
       return;
     }
     if (act === "board-map") {
-      if (!id || id === boardMapId) return;
-      boardMapId = id;
-      selectedObjIds.clear();
-      handlePreviewId = null;
-      dropTextEditor();
-      renderBoardChrome();
-      drawBoard();
-      saveState();
+      switchBoardMap(id || null);
       return;
     }
     if (act === "player") {
@@ -3423,16 +3462,26 @@
       saveState();
       return;
     }
+    if (act === "step-map") return;
     if (act === "step") {
+      if (id === stepId) return;
+      if (typeof finishTextEditor === "function") finishTextEditor();
       stepId = id;
       selectedObjIds.clear();
+      syncActiveMapFromStep();
       renderBoardChrome();
       drawBoard();
       saveState();
       return;
     }
     if (act === "add-step") {
-      const step = { id: uid("step"), name: t(`스텝 ${steps.length + 1}`, `Step ${steps.length + 1}`), notes: "", objects: [] };
+      const step = {
+        id: uid("step"),
+        name: t(`스텝 ${steps.length + 1}`, `Step ${steps.length + 1}`),
+        notes: "",
+        objects: [],
+        mapId: currentStep()?.mapId || null,
+      };
       steps.push(step);
       stepId = step.id;
       renderBoardChrome();
@@ -3492,6 +3541,21 @@
       return;
     }
 
+    if (e.target.dataset.rp === "step-map") {
+      const step = steps.find((s) => s.id === e.target.dataset.id);
+      if (!step) return;
+      step.mapId = e.target.value;
+      if (stepId !== step.id) {
+        if (typeof finishTextEditor === "function") finishTextEditor();
+        stepId = step.id;
+        selectedObjIds.clear();
+      }
+      boardMapId = step.mapId;
+      renderBoardChrome();
+      drawBoard();
+      saveState();
+      return;
+    }
     if (e.target.id === "rpBoss") {
       bossId = e.target.value;
       syncBossAssignments();
@@ -5997,22 +6061,23 @@
         `<button class="rp-color ${boardColor === c ? "on" : ""}" data-rp="board-color" data-id="${c}" style="background:${c}"></button>`
     ).join("");
 
+    const mapEntries = bossMapList(bossId);
+    syncActiveMapFromStep();
     const mapVariants = document.getElementById("rpMapVariants");
     if (mapVariants) {
-      const entries = global.BoardAssets?.bossMapEntries?.(bossId) || [];
-      if (entries.length > 1) {
-        if (!entries.some((m) => m.id === boardMapId)) boardMapId = entries[0].id;
+      if (mapEntries.length > 1) {
         mapVariants.classList.remove("hidden");
-        mapVariants.innerHTML = entries
-          .map(
-            (m) =>
-              `<button type="button" class="rp-map-btn ${boardMapId === m.id ? "on" : ""}" data-rp="board-map" data-id="${escapeAttr(m.id)}">${escapeAttr(
-                langRef() === "ko" ? m.labelKo : m.labelEn
-              )}</button>`
-          )
-          .join("");
+        mapVariants.innerHTML =
+          `<span class="rp-map-for">${t("이 스텝", "This step")}</span>` +
+          mapEntries
+            .map(
+              (m) =>
+                `<button type="button" class="rp-map-btn ${boardMapId === m.id ? "on" : ""}" data-rp="board-map" data-id="${escapeAttr(m.id)}">${escapeAttr(
+                  langRef() === "ko" ? m.labelKo : m.labelEn
+                )}</button>`
+            )
+            .join("");
       } else {
-        boardMapId = entries[0]?.id || null;
         mapVariants.classList.add("hidden");
         mapVariants.innerHTML = "";
       }
@@ -6051,15 +6116,28 @@
       stepsBox.innerHTML = steps
         .map((s) => {
           const on = s.id === stepId;
+          const mapSelect =
+            mapEntries.length > 1
+              ? `<select class="rp-step-map" data-rp="step-map" data-id="${s.id}" aria-label="${escapeAttr(t("맵", "Map"))}" ${
+                  shareReadonly ? "disabled" : ""
+                }>${mapEntries
+                  .map((m) => {
+                    const label = langRef() === "ko" ? m.labelKo : m.labelEn;
+                    return `<option value="${escapeAttr(m.id)}" ${s.mapId === m.id ? "selected" : ""}>${escapeAttr(label)}</option>`;
+                  })
+                  .join("")}</select>`
+              : "";
           if (shareReadonly) {
             return `<div class="rp-step ${on ? "on" : ""}">
               <button class="rp-step-pick" data-rp="step" data-id="${s.id}"></button>
               <span class="rp-step-name">${escapeAttr(s.name)}</span>
+              ${mapSelect}
             </div>`;
           }
           return `<div class="rp-step ${on ? "on" : ""}">
             <button class="rp-step-pick" data-rp="step" data-id="${s.id}"></button>
             <input data-rp="step-name" data-id="${s.id}" value="${escapeAttr(s.name)}">
+            ${mapSelect}
             <button class="ghost" data-rp="del-step" data-id="${s.id}">×</button>
           </div>`;
         })
