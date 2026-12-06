@@ -3458,23 +3458,6 @@
       saveState();
       return;
     }
-    if (act === "step-map") {
-      if (shareReadonly) return;
-      const step = steps.find((s) => s.id === id);
-      const mapId = resolveBoardMapId(bossId, btn.dataset.map);
-      if (!step || !mapId || (step.mapId === mapId && stepId === step.id)) return;
-      if (typeof finishTextEditor === "function") finishTextEditor();
-      step.mapId = mapId;
-      stepId = step.id;
-      boardMapId = mapId;
-      selectedObjIds.clear();
-      handlePreviewId = null;
-      if (typeof dropTextEditor === "function") dropTextEditor();
-      renderBoardChrome();
-      drawBoard();
-      saveState();
-      return;
-    }
     if (act === "step") {
       if (id === stepId) return;
       if (typeof finishTextEditor === "function") finishTextEditor();
@@ -3553,21 +3536,6 @@
       return;
     }
 
-    if (e.target.dataset.rp === "step-map") {
-      const step = steps.find((s) => s.id === e.target.dataset.id);
-      if (!step) return;
-      step.mapId = e.target.value;
-      if (stepId !== step.id) {
-        if (typeof finishTextEditor === "function") finishTextEditor();
-        stepId = step.id;
-        selectedObjIds.clear();
-      }
-      boardMapId = step.mapId;
-      renderBoardChrome();
-      drawBoard();
-      saveState();
-      return;
-    }
     if (e.target.id === "rpBoss") {
       bossId = e.target.value;
       syncBossAssignments();
@@ -6134,33 +6102,16 @@
       stepsBox.innerHTML = steps
         .map((s) => {
           const on = s.id === stepId;
-          const mapLabel = (m) => escapeAttr(langRef() === "ko" ? m.labelKo : m.labelEn);
-          const mapSelect =
-            mapEntries.length > 1
-              ? `<div class="rp-step-maps">${mapEntries
-                  .map((m) => {
-                    const picked = s.mapId === m.id ? " on" : "";
-                    if (shareReadonly) return `<span class="rp-step-map${picked}">${mapLabel(m)}</span>`;
-                    return `<button type="button" class="rp-step-map${picked}" data-rp="step-map" data-id="${s.id}" data-map="${escapeAttr(m.id)}">${mapLabel(m)}</button>`;
-                  })
-                  .join("")}</div>`
-              : "";
           if (shareReadonly) {
             return `<div class="rp-step ${on ? "on" : ""}">
-              <div class="rp-step-line">
-                <button class="rp-step-pick" data-rp="step" data-id="${s.id}"></button>
-                <button type="button" class="rp-step-name" data-rp="step" data-id="${s.id}">${escapeAttr(s.name)}</button>
-              </div>
-              ${mapSelect}
+              <button class="rp-step-pick" data-rp="step" data-id="${s.id}"></button>
+              <button type="button" class="rp-step-name" data-rp="step" data-id="${s.id}">${escapeAttr(s.name)}</button>
             </div>`;
           }
           return `<div class="rp-step ${on ? "on" : ""}">
-            <div class="rp-step-line">
-              <button class="rp-step-pick" data-rp="step" data-id="${s.id}"></button>
-              <input data-rp="step-name" data-id="${s.id}" value="${escapeAttr(s.name)}">
-              <button class="ghost" data-rp="del-step" data-id="${s.id}">×</button>
-            </div>
-            ${mapSelect}
+            <button class="rp-step-pick" data-rp="step" data-id="${s.id}"></button>
+            <input data-rp="step-name" data-id="${s.id}" value="${escapeAttr(s.name)}">
+            <button class="ghost" data-rp="del-step" data-id="${s.id}">×</button>
           </div>`;
         })
         .join("");
