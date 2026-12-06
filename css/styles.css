@@ -1290,12 +1290,13 @@ body.rp-tl-dragging .rp-track-lane{cursor:grabbing}
 .rp-canvas-wrap canvas{display:block;flex:none;border-radius:10px;box-shadow:0 0 0 1px #1e2a38,0 8px 24px rgba(0,0,0,.35);background:#0a0f15;touch-action:none;cursor:default}
 .rp-map-credit{margin:8px 0 0;font-size:11px;line-height:1.45;color:var(--muted)}
 .rp-map-credit a{color:var(--gold);text-decoration:underline;text-underline-offset:2px}
-.rp-step{position:relative;display:flex;gap:6px;align-items:center;margin-bottom:6px;padding:6px;border:1px solid var(--line);border-radius:8px;background:#0f151e}
+.rp-step{position:relative;display:flex;flex-direction:column;gap:6px;align-items:stretch;margin-bottom:6px;padding:6px;border:1px solid var(--line);border-radius:8px;background:#0f151e}
 .rp-step.on{border-color:var(--gold);background:#2a2212}
+.rp-step-line{display:flex;gap:6px;align-items:center;min-width:0}
 .rp-step-pick{width:14px;height:14px;border-radius:99px;border:1px solid var(--line);background:#1c2a3c;flex:none;padding:0}
 .rp-step.on .rp-step-pick{background:var(--gold);border-color:var(--gold)}
 .rp-step input{flex:1;min-width:0;background:#0d141d;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:6px}
-.rp-step-map{flex:none;max-width:96px;background:#0d141d;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:4px 2px;font-size:11px;font-weight:700}
+.rp-step-map{width:100%;max-width:none;background:#0d141d;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:5px 6px;font-size:11px;font-weight:700}
 .rp-map-for{align-self:center;font-size:11px;font-weight:800;color:var(--muted)}
 .rp-notes{width:100%;resize:vertical;background:#0d141d;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px;min-height:140px}
 .rp-notes[readonly]{cursor:default;opacity:.95}
@@ -1305,7 +1306,7 @@ button.rp-step-name{text-align:left;background:transparent;border:0;padding:0;cu
 .rp-shell.rp-share-view #rpTabCd{display:none}
 .rp-shell.rp-share-view .rp-board{grid-template-columns:1fr 240px}
 .rp-shell.rp-share-view .rp-board-side{display:none}
-.rp-shell.rp-share-view .rp-map-variants{pointer-events:auto}
+.rp-shell.rp-share-view .rp-map-variants{pointer-events:none}
 
 /* 오더 그림판: 한 화면에 맞추고 좌/우 패널만 내부 스크롤 */
 .app.rp-fit-board{max-width:1760px;height:100dvh;overflow:hidden;display:flex;flex-direction:column;padding-top:12px;padding-bottom:12px;box-sizing:border-box}

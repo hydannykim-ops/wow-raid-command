@@ -351,8 +351,6 @@
   let boardPainting = false;
   let textEditorRepaint = false;
   let boardMapId = null; // 현재 스텝이 쓰는 페이즈 맵
-  /** 열람 링크에서 맵 버튼으로 잠깐 다른 페이즈를 볼 때. 스텝에 저장된 맵은 바꾸지 않는다 */
-  let shareMapPick = null;
   /** 보스별 오더 그림판. 스텝은 공유하고, 맵은 각 스텝의 mapId */
   let boardsByBoss = {};
   let boardBossId = null;
@@ -377,11 +375,7 @@
       steps.forEach((s) => {
         if (!entries.some((m) => m.id === s.mapId)) s.mapId = fallback;
       });
-      if (!(shareReadonly && shareMapPick && entries.some((m) => m.id === shareMapPick))) {
-        boardMapId = currentStep()?.mapId || fallback;
-      } else {
-        boardMapId = shareMapPick;
-      }
+      boardMapId = currentStep()?.mapId || fallback;
       return;
     }
     boardMapId = entries[0]?.id || null;
@@ -416,15 +410,9 @@
   }
 
   function switchBoardMap(nextId) {
+    if (shareReadonly) return;
     const resolved = resolveBoardMapId(bossId, nextId);
     if (!resolved || resolved === boardMapId) return;
-    if (shareReadonly) {
-      shareMapPick = resolved;
-      boardMapId = resolved;
-      renderBoardChrome();
-      drawBoard();
-      return;
-    }
     const step = currentStep();
     if (!step || step.mapId === resolved) return;
     step.mapId = resolved;
@@ -1881,19 +1869,13 @@
     return entries[0].id;
   }
 
-  /** 맵이 여러 개인 보스는 아이콘·그림이 지금 보고 있는 맵에만 남는다 */
   function stampMap(obj) {
     if (obj && multiMapBoard()) obj.mapId = activeBoardMapId();
     return obj;
   }
 
-  function onActiveMap(obj) {
-    if (!multiMapBoard()) return true;
-    return obj?.mapId === activeBoardMapId();
-  }
-
   function mapObjects(step) {
-    return ((step || currentStep())?.objects || []).filter(onActiveMap);
+    return (step || currentStep())?.objects || [];
   }
 
   function claimUntaggedBoardObjects() {
@@ -3075,7 +3057,7 @@
       return;
     }
     if (shareReadonly) {
-      const allowed = new Set(["tool-board", "boss-pick", "step", "board-map", "share-close", "share-copy"]);
+      const allowed = new Set(["tool-board", "boss-pick", "step", "share-close", "share-copy"]);
       if (!allowed.has(act)) return;
     }
     if (act === "tool-cd") {
@@ -3481,7 +3463,6 @@
       if (id === stepId) return;
       if (typeof finishTextEditor === "function") finishTextEditor();
       stepId = id;
-      shareMapPick = null;
       selectedObjIds.clear();
       syncActiveMapFromStep();
       renderBoardChrome();
@@ -3524,7 +3505,7 @@
     if (act === "clear-step") {
       pushUndo();
       const step = currentStep();
-      step.objects = multiMapBoard() ? (step.objects || []).filter((o) => !onActiveMap(o)) : [];
+      step.objects = [];
       selectedObjIds.clear();
       handlePreviewId = null;
       drawBoard();
@@ -3690,7 +3671,6 @@
         const next = steps[Math.min(steps.length - 1, i + 1)];
         if (next && next.id !== stepId) {
           stepId = next.id;
-          shareMapPick = null;
           syncActiveMapFromStep();
           renderBoardChrome();
           drawBoard();
@@ -3702,7 +3682,6 @@
         const prev = steps[Math.max(0, i - 1)];
         if (prev && prev.id !== stepId) {
           stepId = prev.id;
-          shareMapPick = null;
           syncActiveMapFromStep();
           renderBoardChrome();
           drawBoard();
@@ -6086,16 +6065,20 @@
     if (mapVariants) {
       if (mapEntries.length > 1) {
         mapVariants.classList.remove("hidden");
-        mapVariants.innerHTML =
-          `<span class="rp-map-for">${t("이 스텝", "This step")}</span>` +
-          mapEntries
-            .map(
-              (m) =>
-                `<button type="button" class="rp-map-btn ${boardMapId === m.id ? "on" : ""}" data-rp="board-map" data-id="${escapeAttr(m.id)}">${escapeAttr(
-                  langRef() === "ko" ? m.labelKo : m.labelEn
-                )}</button>`
-            )
-            .join("");
+        const labelOf = (m) => escapeAttr(langRef() === "ko" ? m.labelKo : m.labelEn);
+        if (shareReadonly) {
+          const current = mapEntries.find((m) => m.id === boardMapId) || mapEntries[0];
+          mapVariants.innerHTML = `<span class="rp-map-for">${labelOf(current)}</span>`;
+        } else {
+          mapVariants.innerHTML =
+            `<span class="rp-map-for">${t("이 스텝", "This step")}</span>` +
+            mapEntries
+              .map(
+                (m) =>
+                  `<button type="button" class="rp-map-btn ${boardMapId === m.id ? "on" : ""}" data-rp="board-map" data-id="${escapeAttr(m.id)}">${labelOf(m)}</button>`
+              )
+              .join("");
+        }
       } else {
         mapVariants.classList.add("hidden");
         mapVariants.innerHTML = "";
@@ -6148,16 +6131,20 @@
               : "";
           if (shareReadonly) {
             return `<div class="rp-step ${on ? "on" : ""}">
-              <button class="rp-step-pick" data-rp="step" data-id="${s.id}"></button>
-              <button type="button" class="rp-step-name" data-rp="step" data-id="${s.id}">${escapeAttr(s.name)}</button>
+              <div class="rp-step-line">
+                <button class="rp-step-pick" data-rp="step" data-id="${s.id}"></button>
+                <button type="button" class="rp-step-name" data-rp="step" data-id="${s.id}">${escapeAttr(s.name)}</button>
+              </div>
               ${mapSelect}
             </div>`;
           }
           return `<div class="rp-step ${on ? "on" : ""}">
-            <button class="rp-step-pick" data-rp="step" data-id="${s.id}"></button>
-            <input data-rp="step-name" data-id="${s.id}" value="${escapeAttr(s.name)}">
+            <div class="rp-step-line">
+              <button class="rp-step-pick" data-rp="step" data-id="${s.id}"></button>
+              <input data-rp="step-name" data-id="${s.id}" value="${escapeAttr(s.name)}">
+              <button class="ghost" data-rp="del-step" data-id="${s.id}">×</button>
+            </div>
             ${mapSelect}
-            <button class="ghost" data-rp="del-step" data-id="${s.id}">×</button>
           </div>`;
         })
         .join("");
