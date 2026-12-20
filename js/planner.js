@@ -118,6 +118,10 @@
   let authWorkspaceQueue = Promise.resolve();
   let savedRaids = [];
   let raidBusy = false;
+  let raidSaves = 0;
+  let raidSwitching = false;
+  let raidSwitchGen = 0;
+  let raidSwitchTarget = null;
   let raidSaveTimer = null;
   const PLAN_PAGE_COUNT = 5;
   let planPage = 0;
@@ -1029,17 +1033,36 @@
     return true;
   }
 
-  async function switchToTempRaid() {
-    if (activeRaidId === TEMP_RAID_ID) return;
-    if (!confirmDiscardRosterDraft()) {
+  async function runRaidSwitch(targetId, work) {
+    if (raidSwitching) {
       renderCd();
       return;
     }
-    await persistCurrentIfSaved();
-    const stored = readTempWorkspace()?.plan;
-    applyTempWorkspace(stored, stored?.localRoster || []);
-    render(true);
-    saveState();
+    const gen = ++raidSwitchGen;
+    raidSwitching = true;
+    raidSwitchTarget = targetId;
+    renderCd();
+    try {
+      await work(gen);
+    } finally {
+      if (gen === raidSwitchGen) {
+        raidSwitching = false;
+        raidSwitchTarget = null;
+        render(true);
+      }
+    }
+  }
+
+  async function switchToTempRaid() {
+    if (activeRaidId === TEMP_RAID_ID) return;
+    await runRaidSwitch(TEMP_RAID_ID, async (gen) => {
+      if (!confirmDiscardRosterDraft()) return;
+      await persistCurrentIfSaved();
+      if (gen !== raidSwitchGen) return;
+      const stored = readTempWorkspace()?.plan;
+      applyTempWorkspace(stored, stored?.localRoster || []);
+      saveState();
+    });
   }
 
   function dropUnusableAssignments() {
@@ -2323,11 +2346,14 @@
   function scheduleRaidPersist() {
     if (shareReadonly) return;
     if (rosterOpen && rosterDirty) return;
+    if (raidSwitching) return;
     if (!isSavedRaidId(activeRaidId) || !global.RaidStore?.isLoggedIn() || raidBusy) return;
+    const id = activeRaidId;
     clearTimeout(raidSaveTimer);
     raidSaveTimer = setTimeout(() => {
-      if (raidBusy) return;
-      persistActiveRaid({ quiet: true });
+      if (raidBusy || raidSwitching) return;
+      if (activeRaidId !== id) return;
+      persistActiveRaid({ quiet: true, id });
     }, 700);
   }
 
@@ -2349,6 +2375,7 @@
       if (isTempRaid()) writeTempWorkspace();
       return isTempRaid() ? { id: TEMP_RAID_ID, name: tempRaidLabel() } : null;
     }
+    raidSaves += 1;
     raidBusy = true;
     try {
       const membersSrc = empty ? [] : Array.isArray(opts?.members) ? opts.members : localRoster;
@@ -2360,7 +2387,8 @@
         members: membersSrc.map(slimMember),
         plan,
       });
-      activeRaidId = saved.id;
+      const adoptNew = Boolean(opts?.asNew || empty || opts?.switchTo);
+      if (adoptNew || !id || activeRaidId === id) activeRaidId = saved.id;
       if (empty) {
         applyPlanSnapshot(plan, []);
         beginRosterEdit();
@@ -2382,7 +2410,7 @@
       }
       return saved;
     } catch (err) {
-      if (err.status === 404 && id && !opts?.asNew) activeRaidId = null;
+      if (err.status === 404 && id && !opts?.asNew && activeRaidId === id) activeRaidId = null;
       if (!quiet) {
         window.alert(
           err.status === 409
@@ -2392,7 +2420,8 @@
       }
       return null;
     } finally {
-      raidBusy = false;
+      raidSaves = Math.max(0, raidSaves - 1);
+      raidBusy = raidSaves > 0;
     }
   }
 
@@ -2422,6 +2451,7 @@
   }
 
   async function createBlankRaid() {
+    if (raidSwitching) return;
     if (!global.RaidStore?.isLoggedIn()) {
       window.alert(t("로그인하면 새 공대를 만들 수 있습니다.", "Log in to create a new raid."));
       return;
@@ -2444,6 +2474,7 @@
   }
 
   async function duplicateRaid() {
+    if (raidSwitching) return;
     if (!global.RaidStore?.isLoggedIn()) {
       window.alert(t("로그인하면 공대를 복제할 수 있습니다.", "Log in to duplicate a raid."));
       return;
@@ -2501,26 +2532,27 @@
 
   async function loadSavedRaid(id) {
     if (!id) return;
+    if (id === activeRaidId) return;
     if (id === TEMP_RAID_ID) {
       await switchToTempRaid();
       return;
     }
-    if (!confirmDiscardRosterDraft()) {
-      renderCd();
-      return;
-    }
-    if (isTempRaid()) writeTempWorkspace();
-    else if (isSavedRaidId(activeRaidId) && activeRaidId !== id && global.RaidStore?.isLoggedIn()) {
-      await persistActiveRaid({ quiet: true, id: activeRaidId });
-    }
-    const raid = await global.RaidStore.get(id);
-    if (!raid) {
-      window.alert(t("공대를 불러오지 못했습니다.", "Could not load that raid."));
-      return;
-    }
-    applySavedRaid(raid);
-    render(true);
-    saveState();
+    await runRaidSwitch(id, async (gen) => {
+      if (!confirmDiscardRosterDraft()) return;
+      if (isTempRaid()) writeTempWorkspace();
+      else if (isSavedRaidId(activeRaidId) && activeRaidId !== id && global.RaidStore?.isLoggedIn()) {
+        await persistActiveRaid({ quiet: true, id: activeRaidId });
+      }
+      if (gen !== raidSwitchGen) return;
+      const raid = await global.RaidStore.get(id);
+      if (gen !== raidSwitchGen) return;
+      if (!raid) {
+        window.alert(t("공대를 불러오지 못했습니다.", "Could not load that raid."));
+        return;
+      }
+      applySavedRaid(raid);
+      saveState();
+    });
   }
 
   function raidMemberCount(r) {
@@ -2543,13 +2575,14 @@
   }
 
   function raidPickOptions() {
-    const temp = `<option value="${TEMP_RAID_ID}" ${isTempRaid() ? "selected" : ""}>${escapeAttr(
+    const shownId = raidSwitching && raidSwitchTarget ? raidSwitchTarget : activeRaidId;
+    const temp = `<option value="${TEMP_RAID_ID}" ${shownId === TEMP_RAID_ID ? "selected" : ""}>${escapeAttr(
       `${tempRaidLabel()} (${tempMemberCount()})`
     )}</option>`;
     const saved = savedRaids
       .map(
         (r) =>
-          `<option value="${escapeAttr(r.id)}" ${r.id === activeRaidId ? "selected" : ""}>${escapeAttr(
+          `<option value="${escapeAttr(r.id)}" ${r.id === shownId ? "selected" : ""}>${escapeAttr(
             `${r.name} (${raidMemberCount(r)})`
           )}</option>`
       )
@@ -2577,18 +2610,20 @@
       <div class="rp-raid-lib-row">
         <label>
           <span>${t("내 공대", "My raids")}</span>
-          <select data-rp="raid-pick" ${logged ? "" : "disabled"}>${options}</select>
+          <select data-rp="raid-pick" ${logged && !raidSwitching ? "" : "disabled"}>${options}</select>
         </label>
-        <button type="button" class="primary" data-rp="raid-save">${t("저장", "Save")}${rosterDirty ? " *" : ""}</button>
-        <button type="button" class="ghost" data-rp="raid-save-new" ${logged ? "" : "disabled"}>${t("새로 만들기", "New raid")}</button>
-        <button type="button" class="ghost" data-rp="raid-duplicate" ${logged ? "" : "disabled"}>${t("복제", "Duplicate")}</button>
-        <button type="button" class="ghost" data-rp="raid-rename" ${logged && isSavedRaidId(activeRaidId) ? "" : "disabled"}>${t("이름 편집", "Rename")}</button>
-        <button type="button" class="danger" data-rp="raid-delete" ${logged && isSavedRaidId(activeRaidId) ? "" : "disabled"}>${t("삭제", "Delete")}</button>
+        <button type="button" class="primary" data-rp="raid-save" ${raidSwitching ? "disabled" : ""}>${t("저장", "Save")}${rosterDirty ? " *" : ""}</button>
+        <button type="button" class="ghost" data-rp="raid-save-new" ${logged && !raidSwitching ? "" : "disabled"}>${t("새로 만들기", "New raid")}</button>
+        <button type="button" class="ghost" data-rp="raid-duplicate" ${logged && !raidSwitching ? "" : "disabled"}>${t("복제", "Duplicate")}</button>
+        <button type="button" class="ghost" data-rp="raid-rename" ${logged && !raidSwitching && isSavedRaidId(activeRaidId) ? "" : "disabled"}>${t("이름 편집", "Rename")}</button>
+        <button type="button" class="danger" data-rp="raid-delete" ${logged && !raidSwitching && isSavedRaidId(activeRaidId) ? "" : "disabled"}>${t("삭제", "Delete")}</button>
       </div>
       <div class="rp-raid-lib-note">${loginBit}${
-        isTempRaid()
-          ? ` · ${t("구인 도우미용 임시 칸입니다. 저장한 공대는 덮어쓰지 않습니다.", "Helper scratch slot. Saved raids are not overwritten.")}`
-          : ""
+        raidSwitching
+          ? ` · ${t("공대를 바꾸는 중입니다.", "Switching raids.")}`
+          : isTempRaid()
+            ? ` · ${t("구인 도우미용 임시 칸입니다. 저장한 공대는 덮어쓰지 않습니다.", "Helper scratch slot. Saved raids are not overwritten.")}`
+            : ""
       }</div>
     </div>`;
   }
@@ -2599,8 +2634,9 @@
     return `<div class="rp-plan-slot">
       <label>
         <span>${t("공대", "Raid")}</span>
-        <select data-rp="raid-pick" ${logged ? "" : "disabled"}>${options}</select>
+        <select data-rp="raid-pick" ${logged && !raidSwitching ? "" : "disabled"}>${options}</select>
       </label>
+      ${raidSwitching ? `<span class="rp-raid-switching">${t("공대를 바꾸는 중입니다.", "Switching raids.")}</span>` : ""}
       ${renderPlanPages()}
     </div>`;
   }
@@ -3100,6 +3136,7 @@
       return;
     }
     if (act === "raid-save") {
+      if (raidSwitching) return;
       saveActiveRoster().then(() => {
         renderCd();
         saveState();

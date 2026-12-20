@@ -792,6 +792,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .rp-plan-slot{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px}
 .rp-plan-slot label{display:flex;flex-direction:column;gap:3px;min-width:160px;flex:0 1 240px;font-size:11px;color:var(--muted)}
 .rp-plan-slot select{width:100%;min-width:0}
+.rp-raid-switching{font-size:11px;color:var(--gold);align-self:center}
 .rp-plan-pages{display:inline-flex;align-items:center;gap:4px;flex:none}
 .rp-plan-pages>span{font-size:11px;color:var(--muted);margin-right:2px}
 .rp-plan-pages>span b{color:var(--gold);font-weight:900;font-variant-numeric:tabular-nums}
