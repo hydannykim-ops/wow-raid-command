@@ -113,6 +113,8 @@
   let assignmentsByBoss = {};
   let assignmentsBossId = bossId;
   let activeRaidId = null;
+  /** 지금 화면에 올라와 있는 공대. 저장은 이 공대에만 한다. */
+  let workspaceRaidId = null;
   /** 지금 워크스페이스를 연 계정 id. 비로그인이면 "". 다른 사람 공대가 브라우저에 남는 걸 막는다. */
   let workspaceOwnerId = null;
   let authWorkspaceQueue = Promise.resolve();
@@ -122,6 +124,7 @@
   let raidSwitching = false;
   let raidSwitchGen = 0;
   let raidSwitchTarget = null;
+  let pendingTool = null;
   let raidSaveTimer = null;
   const PLAN_PAGE_COUNT = 5;
   let planPage = 0;
@@ -1007,6 +1010,7 @@
     applyPlanSnapshot(plan || blankRaidPlan(), membersFallback || []);
     rosterMode = "helper";
     activeRaidId = TEMP_RAID_ID;
+    workspaceRaidId = TEMP_RAID_ID;
     if (rosterOpen) beginRosterEdit();
   }
 
@@ -1041,6 +1045,7 @@
     const gen = ++raidSwitchGen;
     raidSwitching = true;
     raidSwitchTarget = targetId;
+    pendingTool = null;
     renderCd();
     try {
       await work(gen);
@@ -1048,6 +1053,8 @@
       if (gen === raidSwitchGen) {
         raidSwitching = false;
         raidSwitchTarget = null;
+        if (pendingTool === "board" || pendingTool === "cd") tool = pendingTool;
+        pendingTool = null;
         render(true);
       }
     }
@@ -1995,6 +2002,7 @@
     rosterOpen = false;
     rosterEditId = null;
     activeRaidId = null;
+    workspaceRaidId = null;
     savedRaids = [];
     rosterCap = 20;
     editRosterCap = 20;
@@ -2145,7 +2153,7 @@
     if (data.wclDifficulty === 4 || data.wclDifficulty === 5) wclDifficulty = data.wclDifficulty;
     else wclDifficulty = 5;
     if (data.collapsedCats && typeof data.collapsedCats === "object") collapsedCats = data.collapsedCats;
-    if (data.tool === "board" || data.tool === "cd") tool = data.tool;
+    if (!pendingTool && (data.tool === "board" || data.tool === "cd")) tool = data.tool;
     applyPagesFromPlan(data);
     const boss = currentBoss();
     if (boss) duration = boss.duration;
@@ -2160,6 +2168,7 @@
       editRosterCap = rosterCap;
     }
     activeRaidId = raid.id;
+    workspaceRaidId = raid.id;
     if (rosterOpen) beginRosterEdit();
     return true;
   }
@@ -2375,6 +2384,7 @@
       if (isTempRaid()) writeTempWorkspace();
       return isTempRaid() ? { id: TEMP_RAID_ID, name: tempRaidLabel() } : null;
     }
+    if (!opts?.asNew && !empty && id && workspaceRaidId && workspaceRaidId !== id) return null;
     raidSaves += 1;
     raidBusy = true;
     try {
@@ -2389,6 +2399,7 @@
       });
       const adoptNew = Boolean(opts?.asNew || empty || opts?.switchTo);
       if (adoptNew || !id || activeRaidId === id) activeRaidId = saved.id;
+      if (adoptNew || !id || workspaceRaidId === id || !workspaceRaidId) workspaceRaidId = saved.id;
       if (empty) {
         applyPlanSnapshot(plan, []);
         beginRosterEdit();
@@ -3097,6 +3108,10 @@
       if (!allowed.has(act)) return;
     }
     if (act === "tool-cd") {
+      if (raidSwitching) {
+        pendingTool = "cd";
+        return;
+      }
       tool = "cd";
       requestFitZoom();
       render(true);
@@ -3104,6 +3119,10 @@
       return;
     }
     if (act === "tool-board") {
+      if (raidSwitching) {
+        pendingTool = "board";
+        return;
+      }
       tool = "board";
       render(true);
       document.getElementById("plannerView")?.scrollIntoView({ block: "start" });
@@ -4083,7 +4102,7 @@
     if (tool === "board") window.scrollTo(0, 0);
     if (tool === "cd") renderCd();
     else renderBoard(force);
-    saveState();
+    if (!raidSwitching) saveState();
   }
 
   function rosterCounts(roster) {
