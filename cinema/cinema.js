@@ -199,35 +199,33 @@
   const CHAT_CHARS = 20;
   let lastChat = 0;
 
-  /** 말한 사람 자리에 잠깐 띄운다. 옆 사람과 겹치면 아래 줄로, 줄이 다 차면 먼저 뜬 것을 치운다. */
+  /** 말한 사람 자리에 잠깐 띄운다. 옆 말풍선과 겹치면 이름 바로 위까지 내려 덜 가리는 쪽을 고른다. */
   function bubble(seat, text) {
     const box = $("seats");
     const el = seatEls[seat];
     if (!el.offsetParent) return;
     box.querySelector(`.bubble[data-seat="${seat}"]`)?.remove();
+    const others = [...box.querySelectorAll(".bubble")];
     const b = document.createElement("span");
     b.className = "bubble";
     b.dataset.seat = seat;
     b.textContent = text;
     box.append(b);
     const width = b.offsetWidth;
+    const height = b.offsetHeight;
     const middle = el.offsetLeft + el.offsetWidth / 2;
-    const left = Math.max(4, Math.min(middle - width / 2, box.clientWidth - width - 4));
-    const row = el.offsetTop;
-    const hits = (lane) =>
-      [...box.querySelectorAll(".bubble")].filter(
-        (o) => o !== b && o.offsetTop === row + lane * 29 && o.offsetLeft < left + width + 6 && left < o.offsetLeft + o.offsetWidth + 6
-      );
-    const lanes = Math.max(1, Math.floor((el.offsetHeight - 14) / 29));
-    let lane = 0;
-    while (lane < lanes && hits(lane).length) lane++;
-    if (lane === lanes) {
-      lane = 0;
-      hits(0).forEach((o) => o.remove());
-    }
+    const left = Math.max(2, Math.min(middle - width / 2, box.clientWidth - width - 2));
+    const covered = (top) =>
+      others.reduce((sum, o) => {
+        const w = Math.min(left + width, o.offsetLeft + o.offsetWidth) - Math.max(left, o.offsetLeft);
+        const h = Math.min(top + height, o.offsetTop + o.offsetHeight) - Math.max(top, o.offsetTop);
+        return sum + Math.max(0, w) * Math.max(0, h);
+      }, 0);
+    const high = el.offsetTop;
+    const low = high + Math.max(0, el.offsetHeight - height - 20);
     b.style.left = `${left}px`;
-    b.style.top = `${row + lane * 29}px`;
-    b.style.setProperty("--tail", `${Math.max(12, Math.min(middle - left, width - 12))}px`);
+    b.style.top = `${covered(low) < covered(high) ? low : high}px`;
+    b.style.setProperty("--tail", `${Math.max(10, Math.min(middle - left, width - 10))}px`);
     b.addEventListener("animationend", () => b.remove());
   }
 

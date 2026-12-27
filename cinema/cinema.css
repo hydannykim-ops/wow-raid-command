@@ -61,7 +61,7 @@ button.seat:not(:disabled):hover .chair{fill:#a8382b}
 .say input{flex:1;min-width:0}
 .say span{flex:none;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 /* 말풍선은 좌석 줄 안에서만 뜨고 영상 위로 올라가지 않는다. */
-.bubble{position:absolute;z-index:3;height:25px;padding:0 10px;border-radius:9px;background:#f6eadc;color:#2a1511;font-size:14px;font-weight:600;line-height:25px;white-space:nowrap;pointer-events:none;box-shadow:0 2px 8px #0009;animation:say 5.5s ease-out forwards}
+.bubble{position:absolute;z-index:3;width:max-content;max-width:calc(7.2em + 14px);padding:3px 7px;border-radius:8px;background:#f6eadc;color:#2a1511;font-size:13px;font-weight:600;line-height:16px;text-align:center;line-break:anywhere;pointer-events:none;box-shadow:0 2px 8px #0009;animation:say 5.5s ease-out forwards}
 .bubble::after{content:"";position:absolute;top:100%;left:var(--tail);margin-left:-5px;border:5px solid transparent;border-top-color:#f6eadc;border-bottom:0}
 @keyframes say{0%{opacity:0;transform:translateY(8px) scale(.9)}4%,90%{opacity:1;transform:none}100%{opacity:0}}
 .say span:empty{display:none}
