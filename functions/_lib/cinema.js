@@ -22,6 +22,12 @@ export async function getRoom(db, key) {
 
 export const roomVideos = (room) => parse(room.video_json, []);
 
+/** 상영이 끝난 뒤 보여 줄 소장용 링크. 구글 드라이브 주소만 내보낸다. */
+const keepLinks = (room) =>
+  roomVideos(room)
+    .filter((v) => /^https:\/\/drive\.google\.com\//.test(v.drive || ""))
+    .map(({ label, size, drive }) => ({ label, size, url: drive }));
+
 export function positionOf(room, now) {
   const p = room.playing ? room.pos + Math.max(0, now - room.started_ms) / 1000 : room.pos;
   return Math.min(Math.max(0, p), room.duration);
@@ -38,7 +44,7 @@ export async function snapshot(db, room, token) {
     mine,
     body: {
       now: Date.now(),
-      room: { title: room.title, duration: room.duration, playing: !!room.playing, pos: room.pos, started: room.started_ms, closes: room.expires_ms },
+      room: { title: room.title, duration: room.duration, playing: !!room.playing, pos: room.pos, started: room.started_ms, keep: keepLinks(room) },
       me: mine ? mine.seat : null,
       members: results.map((m) => ({
         seat: m.seat,

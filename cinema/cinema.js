@@ -432,7 +432,7 @@
     video.muted = false;
   }
 
-  const streamUrl = (v = quality) => `/api/cinema/video?k=${encodeURIComponent(roomKey)}&q=${encodeURIComponent(v.id)}`;
+  const streamUrl = () => `/api/cinema/video?k=${encodeURIComponent(roomKey)}&q=${encodeURIComponent(quality.id)}`;
   // 휴대폰은 큰 파일을 통째로 들고 있기 어려워 이어받기로만 본다.
   const canPreload = !matchMedia("(pointer: coarse)").matches && (navigator.deviceMemory ?? 8) >= 4;
 
@@ -567,23 +567,23 @@
   }
 
   /** 상영이 끝나면 자리에 앉지 않은 사람에게도 소장용 링크를 보여 준다. */
+  let keepShown = "";
   function renderKeep() {
-    const ended = snap.room.duration > 0 && target() >= snap.room.duration - 0.1;
-    if ($("keep").hidden !== ended) return;
+    const r = snap.room;
+    const ended = r.duration > 0 && target() >= r.duration - 0.1;
     $("keep").hidden = !ended;
-    if (!ended) return;
+    const links = r.keep || [];
+    const sig = JSON.stringify(links);
+    if (!ended || keepShown === sig) return;
+    keepShown = sig;
+    $("keepNote").hidden = !links.length;
     $("keepLinks").replaceChildren(
-      ...videos.map((v) => {
-        const a = document.createElement("a");
-        // 이미 통째로 받아 둔 영상이면 다시 내려받지 않고 바로 저장한다.
-        a.href = blobUrl && v === quality ? blobUrl : `${streamUrl(v)}&save=1`;
-        a.download = v.name || `${v.id}.mp4`;
-        a.append(`${v.label} 저장`, Object.assign(document.createElement("small"), { textContent: `${Math.round(v.size / 1e6)}MB` }));
+      ...links.map((v) => {
+        const a = Object.assign(document.createElement("a"), { href: v.url, target: "_blank", rel: "noopener noreferrer" });
+        a.append(`${v.label} 열기`, Object.assign(document.createElement("small"), { textContent: `${Math.round(v.size / 1e6)}MB` }));
         return a;
       })
     );
-    const until = new Date(snap.room.closes).toLocaleString("ko-KR", { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
-    $("keepUntil").textContent = `${until}까지 받을 수 있습니다`;
   }
 
   $("quality").addEventListener("change", (e) => {

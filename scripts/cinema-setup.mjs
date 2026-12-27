@@ -3,7 +3,7 @@
  * 결과물에는 입장 열쇠와 명단이 있으므로 반드시 저장소 밖 폴더에 쓴다.
  *
  *   node scripts/cinema-setup.mjs <출력폴더> <설정.json>
- * 설정: { title, duration, days, origin, roster:[{name,race,skin,hair,cloth}], videos:[{id,label,name,file}] }
+ * 설정: { title, duration, days, origin, roster:[{name,race,skin,hair,cloth}], videos:[{id,label,drive,file}] }
  */
 import { randomBytes } from "node:crypto";
 import { createReadStream, createWriteStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -41,7 +41,7 @@ for (const v of config.videos) {
     }
     uploads.push({ key: `${prefix}/${name}`, file });
   }
-  videos.push({ id: v.id, label: v.label, name: v.name, size, part: PART, prefix });
+  videos.push({ id: v.id, label: v.label, drive: v.drive, size, part: PART, prefix });
 }
 writeFileSync(path.join(out, "uploads.json"), JSON.stringify(uploads, null, 2));
 

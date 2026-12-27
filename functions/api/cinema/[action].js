@@ -16,7 +16,7 @@ export async function onRequestPost({ env, request, params }) {
         ...snap,
         host: !!body.h && body.h === room.host_key,
         roster: JSON.parse(room.roster_json),
-        videos: roomVideos(room).map(({ id, label, size, name }) => ({ id, label, size, name })),
+        videos: roomVideos(room).map(({ id, label, size }) => ({ id, label, size })),
       },
       200,
       NO_STORE
