@@ -115,3 +115,35 @@ export async function control(db, room, op, pos) {
     .run();
   return { ...room, playing, pos: at, started_ms: started };
 }
+
+const CHAT_CHARS = 20;
+const CHAT_KEEP = 200;
+const CHAT_GAP_MS = 800;
+
+export async function chatSince(db, room, since) {
+  const { results } = await db
+    .prepare("SELECT id, name, text FROM cinema_chat WHERE room_id = ? AND id > ? ORDER BY id DESC LIMIT 40")
+    .bind(room.id, Math.max(0, Math.floor(Number(since)) || 0))
+    .all();
+  return results.reverse();
+}
+
+export async function say(db, room, mine, raw) {
+  const text = [...String(raw || "").replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, " ").trim()].slice(0, CHAT_CHARS).join("");
+  if (!text) return { error: "empty", status: 400 };
+  const now = Date.now();
+  const last = await db
+    .prepare("SELECT at_ms FROM cinema_chat WHERE room_id = ? AND name = ? ORDER BY id DESC LIMIT 1")
+    .bind(room.id, mine.name)
+    .first();
+  if (last && now - last.at_ms < CHAT_GAP_MS) return { error: "too_fast", status: 429 };
+  await db.batch([
+    db.prepare("INSERT INTO cinema_chat (room_id, name, text, at_ms) VALUES (?, ?, ?, ?)").bind(room.id, mine.name, text, now),
+    db
+      .prepare(
+        "DELETE FROM cinema_chat WHERE room_id = ?1 AND id <= (SELECT id FROM cinema_chat WHERE room_id = ?1 ORDER BY id DESC LIMIT 1 OFFSET ?2)"
+      )
+      .bind(room.id, CHAT_KEEP),
+  ]);
+  return {};
+}

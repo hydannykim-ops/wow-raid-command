@@ -194,6 +194,68 @@
     $("emotes").append(b);
   }
 
+  /* ---------- 채팅 ---------- */
+
+  const CHAT_CHARS = 20;
+  let lastChat = 0;
+
+  function showChat() {
+    const on = hall.dataset.mode === "watch" && saved.chat !== false;
+    $("chat").hidden = !on;
+    hall.classList.toggle("chatting", on);
+    $("chatToggle").setAttribute("aria-pressed", String(saved.chat !== false));
+    if (on) $("chatLog").scrollTop = $("chatLog").scrollHeight;
+  }
+  $("chatToggle").addEventListener("click", () => {
+    saved.chat = saved.chat === false;
+    save();
+    showChat();
+  });
+
+  function addChat(list = []) {
+    const log = $("chatLog");
+    // 지난 대화를 올려 보는 중이면 새 글이 와도 끌어내리지 않는다.
+    const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+    let added = false;
+    for (const m of list) {
+      if (m.id <= lastChat) continue;
+      lastChat = m.id;
+      added = true;
+      const li = document.createElement("li");
+      li.classList.toggle("mine", seated() && m.name === saved.name);
+      li.append(Object.assign(document.createElement("b"), { textContent: m.name }), m.text);
+      log.append(li);
+    }
+    while (log.children.length > 100) log.firstChild.remove();
+    if (added && atEnd) log.scrollTop = log.scrollHeight;
+  }
+
+  let sending = false;
+  $("chatForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const input = $("chatText");
+    // 한글 조합 중에는 maxlength 를 한 글자 넘길 수 있어 여기서 다시 자른다.
+    const text = [...input.value.trim()].slice(0, CHAT_CHARS).join("");
+    if (!text || sending) return;
+    sending = true;
+    try {
+      const data = await api("chat", { text, since: lastChat });
+      input.value = "";
+      $("chatNote").textContent = "";
+      addChat(data.chat);
+      $("chatLog").scrollTop = $("chatLog").scrollHeight;
+      apply(data);
+    } catch (err) {
+      $("chatNote").textContent = err.code === "too_fast" ? "조금 천천히 보내 주세요." : "보내지 못했습니다. 다시 눌러 주세요.";
+    } finally {
+      sending = false;
+    }
+  });
+  $("chatText").addEventListener("input", (e) => {
+    const n = [...e.target.value].length;
+    $("chatNote").textContent = n ? `${Math.min(n, CHAT_CHARS)}/${CHAT_CHARS}` : "";
+  });
+
   /* ---------- 캐릭터 고르기 ---------- */
 
   let pickSeat = 0;
@@ -314,6 +376,7 @@
   function setMode(mode) {
     hall.dataset.mode = mode;
     $("controls").hidden = mode !== "watch";
+    showChat();
     renderSeats();
   }
   $("standup").addEventListener("click", () => setMode(hall.dataset.mode === "watch" ? "lobby" : "watch"));
@@ -534,9 +597,10 @@
   let misses = 0;
   async function poll(extra) {
     try {
-      const data = await api("state", { ready: isReady(), ...extra });
+      const data = await api("state", { ready: isReady(), since: lastChat, ...extra });
       misses = 0;
       const lost = seated() && data.me === null;
+      addChat(data.chat);
       apply(data);
       if (lost) await sitDown(saved.seat, saved.name, saved.look).catch(() => setMode("lobby"));
     } catch (err) {
@@ -577,6 +641,7 @@
     $("host").hidden = !isHost;
     hall.classList.toggle("is-host", isHost);
     apply(data);
+    addChat(data.chat);
     setCard(data.members.length >= SEATS && !seated() ? "자리가 모두 찼습니다" : "빈자리를 골라 앉아 주세요");
     if (seated()) {
       setMode("watch");

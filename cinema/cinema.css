@@ -63,8 +63,23 @@ select,input:not([type]){background:#120c0a;border:1px solid var(--line);border-
 #seek{flex:1;min-width:60px}
 #clock{font-variant-numeric:tabular-nums;color:var(--muted)}
 
-.hall:fullscreen .screen{--w:min(100vw,calc(100dvh*16/9));margin:auto;box-shadow:none}
-.hall:fullscreen :is(.bar,.seats,.controls,.host){display:none}
+/* 채팅은 영상 옆 빈 곳에만 둔다. --side 만큼 영상을 왼쪽으로 붙인다. */
+.hall{--host:0px;--h:calc(100dvh - var(--strip) - var(--foot) - var(--host))}
+.hall.is-host{--host:48px}
+.hall.chatting[data-mode="watch"] .screen{--w:min(calc(100vw - 236px),calc(var(--h)*16/9));align-self:flex-start;margin-left:calc((100vw - var(--w) - clamp(236px,100vw - var(--w),340px))/2)}
+.chat{position:absolute;top:0;right:0;height:var(--h);width:clamp(236px,calc(100vw - var(--h)*16/9),340px);display:flex;flex-direction:column;gap:8px;padding:14px 12px 4px 18px}
+.chat ol{flex:1;min-height:0;margin:0;padding:0;list-style:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.chat li{margin-bottom:7px;line-height:1.4;overflow-wrap:anywhere}
+.chat li:first-child{margin-top:auto}
+.chat li b{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+.chat li.mine b{color:var(--gold)}
+.chat form{display:flex;gap:6px}
+.chat input{flex:1;min-width:0}
+.chat p{margin:0;min-height:18px;font-size:12px;line-height:18px;color:var(--muted)}
+#chatToggle[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+
+.hall:fullscreen .screen,.hall.chatting[data-mode="watch"]:fullscreen .screen{align-self:center;--w:min(100vw,calc(100dvh*16/9));margin:auto;box-shadow:none}
+.hall:fullscreen :is(.bar,.seats,.controls,.host,.chat){display:none}
 
 dialog{width:min(720px,calc(100vw - 24px));max-height:calc(100dvh - 24px);border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);padding:20px}
 dialog::backdrop{background:#0009}
@@ -89,6 +104,8 @@ input[type=color]{width:38px;height:32px;padding:0;border:0;background:none}
   body{overflow:auto}
   .hall{height:auto;min-height:100dvh}
   .screen,.hall[data-mode="watch"] .screen,.hall[data-mode="watch"].is-host .screen{--w:100vw}
+  .hall.chatting[data-mode="watch"] .screen{--w:100vw;margin-left:0}
+  .chat{position:relative;width:100%;height:170px;padding:10px 12px 0}
   .seats,.hall[data-mode="watch"] .seats{flex:none;height:auto;grid-template-columns:repeat(5,1fr);grid-auto-rows:92px;padding:16px 10px}
   .controls,.host{height:auto;flex-wrap:wrap;padding:8px 12px}
   .load{flex-basis:100%;text-align:left;order:9}
