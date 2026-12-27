@@ -1,5 +1,5 @@
 import { json } from "../../_lib/http.js";
-import { beat, chatSince, control, getRoom, join, leave, roomVideos, say, snapshot } from "../../_lib/cinema.js";
+import { beat, chatSince, control, dropOldChat, getRoom, join, leave, roomVideos, say, snapshot } from "../../_lib/cinema.js";
 
 const NO_STORE = { "cache-control": "no-store" };
 
@@ -9,11 +9,11 @@ export async function onRequestPost({ env, request, params }) {
   if (!room) return json({ error: "not_found" }, 404, NO_STORE);
 
   if (params.action === "enter") {
+    await dropOldChat(env.DB, room).run();
     const { body: snap } = await snapshot(env.DB, room, body.t);
     return json(
       {
         ...snap,
-        chat: await chatSince(env.DB, room, 0),
         host: !!body.h && body.h === room.host_key,
         roster: JSON.parse(room.roster_json),
         videos: roomVideos(room).map(({ id, label, size }) => ({ id, label, size })),

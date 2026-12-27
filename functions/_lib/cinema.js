@@ -57,10 +57,12 @@ export async function beat(db, room, mine, { ready, emote }) {
   const r = ready ? 1 : 0;
   const e = EMOTES.includes(emote) && now - mine.emote_ms > 700 ? emote : "";
   if (!e && r === mine.ready && now - mine.seen_ms < BEAT_MS) return;
-  await db
-    .prepare("UPDATE cinema_members SET seen_ms = ?, ready = ?, emote = ?, emote_ms = ? WHERE room_id = ? AND token = ?")
-    .bind(now, r, e || mine.emote, e ? now : mine.emote_ms, room.id, mine.token)
-    .run();
+  await db.batch([
+    db
+      .prepare("UPDATE cinema_members SET seen_ms = ?, ready = ?, emote = ?, emote_ms = ? WHERE room_id = ? AND token = ?")
+      .bind(now, r, e || mine.emote, e ? now : mine.emote_ms, room.id, mine.token),
+    dropOldChat(db, room, now),
+  ]);
 }
 
 function cleanLook(look) {
@@ -117,13 +119,17 @@ export async function control(db, room, op, pos) {
 }
 
 const CHAT_CHARS = 20;
-const CHAT_KEEP = 100;
+// 채팅은 기록하지 않는다. 모두의 화면에 전해질 동안만 두었다가 지운다.
+const CHAT_LIVE_MS = 90000;
 const CHAT_GAP_MS = 800;
+
+export const dropOldChat = (db, room, now = Date.now()) =>
+  db.prepare("DELETE FROM cinema_chat WHERE room_id = ? AND at_ms <= ?").bind(room.id, now - CHAT_LIVE_MS);
 
 export async function chatSince(db, room, since) {
   const { results } = await db
-    .prepare("SELECT id, name, text, at_ms AS at FROM cinema_chat WHERE room_id = ? AND id > ? ORDER BY id DESC LIMIT 50")
-    .bind(room.id, Math.max(0, Math.floor(Number(since)) || 0))
+    .prepare("SELECT id, name, text, at_ms AS at FROM cinema_chat WHERE room_id = ? AND id > ? AND at_ms > ? ORDER BY id DESC LIMIT 50")
+    .bind(room.id, Math.max(0, Math.floor(Number(since)) || 0), Date.now() - CHAT_LIVE_MS)
     .all();
   return results.reverse();
 }
@@ -139,11 +145,7 @@ export async function say(db, room, mine, raw) {
   if (last && now - last.at_ms < CHAT_GAP_MS) return { error: "too_fast", status: 429 };
   await db.batch([
     db.prepare("INSERT INTO cinema_chat (room_id, name, text, at_ms) VALUES (?, ?, ?, ?)").bind(room.id, mine.name, text, now),
-    db
-      .prepare(
-        "DELETE FROM cinema_chat WHERE room_id = ?1 AND id <= (SELECT id FROM cinema_chat WHERE room_id = ?1 ORDER BY id DESC LIMIT 1 OFFSET ?2)"
-      )
-      .bind(room.id, CHAT_KEEP),
+    dropOldChat(db, room, now),
   ]);
   return {};
 }

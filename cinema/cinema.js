@@ -198,6 +198,7 @@
 
   const CHAT_CHARS = 20;
   let lastChat = 0;
+  let enteredAt = 0;
 
   /** 말한 사람 자리에 잠깐 띄운다. 옆 말풍선과 겹치면 이름 바로 위까지 내려 덜 가리는 쪽을 고른다. */
   function bubble(seat, text) {
@@ -243,6 +244,8 @@
     for (const m of list) {
       if (m.id <= lastChat) continue;
       lastChat = m.id;
+      // 내가 들어오기 전에 오간 말은 보여 주지 않는다.
+      if (m.at < enteredAt) continue;
       log.append(chatLine("li", m));
       const line = chatLine("p", m);
       line.id = "chatLast";
@@ -258,7 +261,7 @@
     $("chatLog").hidden = !open;
     $("chatMore").textContent = open ? "−" : "+";
     $("chatMore").setAttribute("aria-expanded", String(open));
-    $("chatMore").setAttribute("aria-label", open ? "이전 대화 닫기" : "이전 대화 보기");
+    $("chatMore").setAttribute("aria-label", open ? "지난 대화 닫기" : "지난 대화 보기");
     if (open) $("chatLog").scrollTop = $("chatLog").scrollHeight;
   }
   $("chatMore").addEventListener("click", () => openLog($("chatLog").hidden));
@@ -672,7 +675,7 @@
     $("host").hidden = !isHost;
     hall.classList.toggle("is-host", isHost);
     apply(data);
-    addChat(data.chat);
+    enteredAt = data.now;
     setCard(data.members.length >= SEATS && !seated() ? "자리가 모두 찼습니다" : "빈자리를 골라 앉아 주세요");
     if (seated()) {
       setMode("watch");
