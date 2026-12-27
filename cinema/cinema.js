@@ -432,7 +432,7 @@
     video.muted = false;
   }
 
-  const streamUrl = () => `/api/cinema/video?k=${encodeURIComponent(roomKey)}&q=${encodeURIComponent(quality.id)}`;
+  const streamUrl = (v = quality) => `/api/cinema/video?k=${encodeURIComponent(roomKey)}&q=${encodeURIComponent(v.id)}`;
   // 휴대폰은 큰 파일을 통째로 들고 있기 어려워 이어받기로만 본다.
   const canPreload = !matchMedia("(pointer: coarse)").matches && (navigator.deviceMemory ?? 8) >= 4;
 
@@ -566,6 +566,26 @@
     if (!aborter) $("load").textContent = begun ? "" : isReady() ? "상영 준비 완료" : "영상 준비 중";
   }
 
+  /** 상영이 끝나면 자리에 앉지 않은 사람에게도 소장용 링크를 보여 준다. */
+  function renderKeep() {
+    const ended = snap.room.duration > 0 && target() >= snap.room.duration - 0.1;
+    if ($("keep").hidden !== ended) return;
+    $("keep").hidden = !ended;
+    if (!ended) return;
+    $("keepLinks").replaceChildren(
+      ...videos.map((v) => {
+        const a = document.createElement("a");
+        // 이미 통째로 받아 둔 영상이면 다시 내려받지 않고 바로 저장한다.
+        a.href = blobUrl && v === quality ? blobUrl : `${streamUrl(v)}&save=1`;
+        a.download = v.name || `${v.id}.mp4`;
+        a.append(`${v.label} 저장`, Object.assign(document.createElement("small"), { textContent: `${Math.round(v.size / 1e6)}MB` }));
+        return a;
+      })
+    );
+    const until = new Date(snap.room.closes).toLocaleString("ko-KR", { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
+    $("keepUntil").textContent = `${until}까지 받을 수 있습니다`;
+  }
+
   $("quality").addEventListener("change", (e) => {
     quality = videos.find((v) => v.id === e.target.value);
     saved.quality = quality.id;
@@ -625,6 +645,7 @@
     snap = { now: data.now, room: data.room, me: data.me, members: data.members };
     renderSeats();
     sync();
+    renderKeep();
     renderHost();
   }
 
@@ -648,6 +669,7 @@
     ticking.forEach(clearInterval);
     video.pause();
     hall.dataset.open = "0";
+    $("keep").hidden = true;
     $("seats").hidden = $("controls").hidden = $("host").hidden = true;
     setCard("입장할 수 없는 링크입니다", "상영이 끝났거나 주소가 잘렸을 수 있습니다. 받은 링크를 다시 확인해 주세요.");
   }
@@ -681,7 +703,7 @@
       setMode("watch");
       loadVideo();
     }
-    ticking = [setInterval(poll, POLL_MS), setInterval(sync, 250), setInterval(renderHost, 500)];
+    ticking = [setInterval(poll, POLL_MS), setInterval(sync, 250), setInterval(renderHost, 500), setInterval(renderKeep, 500)];
   }
 
   addEventListener("hashchange", () => location.reload());

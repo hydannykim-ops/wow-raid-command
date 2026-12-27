@@ -38,7 +38,7 @@ export async function snapshot(db, room, token) {
     mine,
     body: {
       now: Date.now(),
-      room: { title: room.title, duration: room.duration, playing: !!room.playing, pos: room.pos, started: room.started_ms },
+      room: { title: room.title, duration: room.duration, playing: !!room.playing, pos: room.pos, started: room.started_ms, closes: room.expires_ms },
       me: mine ? mine.seat : null,
       members: results.map((m) => ({
         seat: m.seat,

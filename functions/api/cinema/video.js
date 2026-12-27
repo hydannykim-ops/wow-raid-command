@@ -50,6 +50,9 @@ export async function onRequestGet({ env, request, waitUntil }) {
     "cache-control": "private, max-age=86400",
     etag: `"${video.prefix}"`,
   };
+  if (url.searchParams.has("save")) {
+    headers["content-disposition"] = `attachment; filename="video.mp4"; filename*=UTF-8''${encodeURIComponent(video.name || `${video.id}.mp4`)}`;
+  }
   if (range.partial) headers["content-range"] = `bytes ${range.start}-${range.end}/${video.size}`;
   return new Response(readable, { status: range.partial ? 206 : 200, headers });
 }
