@@ -117,12 +117,12 @@ export async function control(db, room, op, pos) {
 }
 
 const CHAT_CHARS = 20;
-const CHAT_KEEP = 200;
+const CHAT_KEEP = 100;
 const CHAT_GAP_MS = 800;
 
 export async function chatSince(db, room, since) {
   const { results } = await db
-    .prepare("SELECT id, name, text FROM cinema_chat WHERE room_id = ? AND id > ? ORDER BY id DESC LIMIT 40")
+    .prepare("SELECT id, name, text, at_ms AS at FROM cinema_chat WHERE room_id = ? AND id > ? ORDER BY id DESC LIMIT 50")
     .bind(room.id, Math.max(0, Math.floor(Number(since)) || 0))
     .all();
   return results.reverse();

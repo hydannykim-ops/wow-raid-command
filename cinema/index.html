@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <title>공대 상영관</title>
-  <link rel="stylesheet" href="/cinema/cinema.css?v=2">
+  <link rel="stylesheet" href="/cinema/cinema.css?v=3">
 </head>
 <body>
   <main id="hall" class="hall" data-mode="lobby">
@@ -21,23 +21,23 @@
       <button type="button" class="primary sound" id="sound" hidden>소리 켜기</button>
     </div>
 
-    <section class="chat" id="chat" aria-label="채팅" hidden>
-      <ol id="chatLog" role="log" tabindex="0"></ol>
-      <form id="chatForm">
-        <input id="chatText" maxlength="20" autocomplete="off" enterkeyhint="send" placeholder="20자까지" aria-label="채팅 입력">
-        <button type="submit">전송</button>
-      </form>
-      <p id="chatNote" role="status"></p>
-    </section>
-
     <section class="seats" id="seats" aria-label="좌석"></section>
 
     <footer class="controls" id="controls" hidden>
       <div class="emotes" id="emotes" aria-label="반응"></div>
+      <form class="say" id="chatForm">
+        <input id="chatText" maxlength="20" autocomplete="off" enterkeyhint="send" placeholder="한마디 (20자)" aria-label="채팅 입력, 20자까지">
+        <button type="submit">전송</button>
+        <span id="chatNote" role="status"></span>
+      </form>
+      <div class="history" id="history">
+        <button type="button" id="chatMore" aria-expanded="false" aria-controls="chatLog" aria-label="이전 대화 보기">+</button>
+        <p id="chatLast"></p>
+        <ol id="chatLog" tabindex="0" aria-label="이전 대화" hidden></ol>
+      </div>
       <p class="load" id="load" role="status"></p>
-      <label class="volume">소리 <input type="range" id="volume" min="0" max="1" step="0.02" value="0.8"></label>
-      <label class="quality">화질 <select id="quality"></select></label>
-      <button type="button" id="chatToggle" aria-pressed="true">채팅</button>
+      <label class="volume"><span>소리</span> <input type="range" id="volume" aria-label="소리 크기" min="0" max="1" step="0.02" value="0.8"></label>
+      <label class="quality"><span>화질</span> <select id="quality" aria-label="화질"></select></label>
       <button type="button" id="standup">자리 바꾸기</button>
       <button type="button" id="full">전체 화면</button>
     </footer>
@@ -79,6 +79,6 @@
       </div>
     </form>
   </dialog>
-  <script src="/cinema/cinema.js?v=2"></script>
+  <script src="/cinema/cinema.js?v=3"></script>
 </body>
 </html>

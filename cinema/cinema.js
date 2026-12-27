@@ -199,36 +199,71 @@
   const CHAT_CHARS = 20;
   let lastChat = 0;
 
-  function showChat() {
-    const on = hall.dataset.mode === "watch" && saved.chat !== false;
-    $("chat").hidden = !on;
-    hall.classList.toggle("chatting", on);
-    $("chatToggle").setAttribute("aria-pressed", String(saved.chat !== false));
-    if (on) $("chatLog").scrollTop = $("chatLog").scrollHeight;
+  /** 말한 사람 자리에 잠깐 띄운다. 옆 사람과 겹치면 아래 줄로, 줄이 다 차면 먼저 뜬 것을 치운다. */
+  function bubble(seat, text) {
+    const box = $("seats");
+    const el = seatEls[seat];
+    if (!el.offsetParent) return;
+    box.querySelector(`.bubble[data-seat="${seat}"]`)?.remove();
+    const b = document.createElement("span");
+    b.className = "bubble";
+    b.dataset.seat = seat;
+    b.textContent = text;
+    box.append(b);
+    const width = b.offsetWidth;
+    const middle = el.offsetLeft + el.offsetWidth / 2;
+    const left = Math.max(4, Math.min(middle - width / 2, box.clientWidth - width - 4));
+    const row = el.offsetTop;
+    const hits = (lane) =>
+      [...box.querySelectorAll(".bubble")].filter(
+        (o) => o !== b && o.offsetTop === row + lane * 29 && o.offsetLeft < left + width + 6 && left < o.offsetLeft + o.offsetWidth + 6
+      );
+    const lanes = Math.max(1, Math.floor((el.offsetHeight - 14) / 29));
+    let lane = 0;
+    while (lane < lanes && hits(lane).length) lane++;
+    if (lane === lanes) {
+      lane = 0;
+      hits(0).forEach((o) => o.remove());
+    }
+    b.style.left = `${left}px`;
+    b.style.top = `${row + lane * 29}px`;
+    b.style.setProperty("--tail", `${Math.max(12, Math.min(middle - left, width - 12))}px`);
+    b.addEventListener("animationend", () => b.remove());
   }
-  $("chatToggle").addEventListener("click", () => {
-    saved.chat = saved.chat === false;
-    save();
-    showChat();
-  });
+
+  function chatLine(tag, m) {
+    const el = document.createElement(tag);
+    el.classList.toggle("mine", seated() && m.name === saved.name);
+    el.append(Object.assign(document.createElement("b"), { textContent: m.name }), m.text);
+    return el;
+  }
 
   function addChat(list = []) {
     const log = $("chatLog");
     // 지난 대화를 올려 보는 중이면 새 글이 와도 끌어내리지 않는다.
-    const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 40;
-    let added = false;
+    const atEnd = log.scrollHeight - log.scrollTop - log.clientHeight < 30;
     for (const m of list) {
       if (m.id <= lastChat) continue;
       lastChat = m.id;
-      added = true;
-      const li = document.createElement("li");
-      li.classList.toggle("mine", seated() && m.name === saved.name);
-      li.append(Object.assign(document.createElement("b"), { textContent: m.name }), m.text);
-      log.append(li);
+      log.append(chatLine("li", m));
+      const line = chatLine("p", m);
+      line.id = "chatLast";
+      $("chatLast").replaceWith(line);
+      const who = snap.members.find((x) => x.name === m.name);
+      if (who && serverNow() - m.at < 8000) bubble(who.seat, m.text);
     }
     while (log.children.length > 100) log.firstChild.remove();
-    if (added && atEnd) log.scrollTop = log.scrollHeight;
+    if (atEnd) log.scrollTop = log.scrollHeight;
   }
+
+  function openLog(open) {
+    $("chatLog").hidden = !open;
+    $("chatMore").textContent = open ? "−" : "+";
+    $("chatMore").setAttribute("aria-expanded", String(open));
+    $("chatMore").setAttribute("aria-label", open ? "이전 대화 닫기" : "이전 대화 보기");
+    if (open) $("chatLog").scrollTop = $("chatLog").scrollHeight;
+  }
+  $("chatMore").addEventListener("click", () => openLog($("chatLog").hidden));
 
   let sending = false;
   $("chatForm").addEventListener("submit", async (e) => {
@@ -242,11 +277,10 @@
       const data = await api("chat", { text, since: lastChat });
       input.value = "";
       $("chatNote").textContent = "";
-      addChat(data.chat);
-      $("chatLog").scrollTop = $("chatLog").scrollHeight;
       apply(data);
+      addChat(data.chat);
     } catch (err) {
-      $("chatNote").textContent = err.code === "too_fast" ? "조금 천천히 보내 주세요." : "보내지 못했습니다. 다시 눌러 주세요.";
+      $("chatNote").textContent = err.code === "too_fast" ? "천천히!" : "전송 실패";
     } finally {
       sending = false;
     }
@@ -376,7 +410,6 @@
   function setMode(mode) {
     hall.dataset.mode = mode;
     $("controls").hidden = mode !== "watch";
-    showChat();
     renderSeats();
   }
   $("standup").addEventListener("click", () => setMode(hall.dataset.mode === "watch" ? "lobby" : "watch"));
@@ -600,8 +633,8 @@
       const data = await api("state", { ready: isReady(), since: lastChat, ...extra });
       misses = 0;
       const lost = seated() && data.me === null;
-      addChat(data.chat);
       apply(data);
+      addChat(data.chat);
       if (lost) await sitDown(saved.seat, saved.name, saved.look).catch(() => setMode("lobby"));
     } catch (err) {
       if (err.status === 404) return closed();
