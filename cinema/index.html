@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>공대 상영관</title>
+  <link rel="stylesheet" href="/cinema/cinema.css?v=1">
+</head>
+<body>
+  <main id="hall" class="hall" data-mode="lobby">
+    <header class="bar">
+      <h1 id="title">공대 상영관</h1>
+      <p id="count" role="status"></p>
+    </header>
+
+    <div class="screen" id="screen">
+      <video id="video" playsinline preload="none" disablepictureinpicture></video>
+      <div class="curtain" aria-hidden="true"></div>
+      <div class="card" id="card" role="status"></div>
+      <button type="button" class="primary sound" id="sound" hidden>소리 켜기</button>
+    </div>
+
+    <section class="seats" id="seats" aria-label="좌석"></section>
+
+    <footer class="controls" id="controls" hidden>
+      <div class="emotes" id="emotes" aria-label="반응"></div>
+      <p class="load" id="load" role="status"></p>
+      <label class="volume">소리 <input type="range" id="volume" min="0" max="1" step="0.02" value="0.8"></label>
+      <label class="quality">화질 <select id="quality"></select></label>
+      <button type="button" id="standup">자리 바꾸기</button>
+      <button type="button" id="full">전체 화면</button>
+    </footer>
+
+    <section class="host" id="host" aria-label="진행" hidden>
+      <button type="button" class="primary" id="playpause">상영 시작</button>
+      <button type="button" id="restart">처음부터</button>
+      <input type="range" id="seek" min="0" step="1" value="0" aria-label="재생 위치">
+      <output id="clock">0:00</output>
+    </section>
+  </main>
+
+  <dialog id="picker">
+    <form method="dialog" id="pickForm">
+      <h2 id="pickTitle"></h2>
+      <div class="tabs">
+        <button type="button" id="tabRoster" aria-pressed="true">내 캐릭터</button>
+        <button type="button" id="tabGuest" aria-pressed="false">임시 캐릭터</button>
+      </div>
+      <div id="roster" class="roster"></div>
+      <div id="guest" class="guest" hidden>
+        <div id="guestArt"></div>
+        <div>
+          <label>이름 <input id="guestName" maxlength="12" autocomplete="off"></label>
+          <label>종족 <select id="guestRace"></select></label>
+          <div class="colors">
+            <label>피부 <input type="color" id="guestSkin"></label>
+            <label>머리 <input type="color" id="guestHair"></label>
+            <label>옷 <input type="color" id="guestCloth"></label>
+            <label>수염 <input type="checkbox" id="guestBeard"></label>
+          </div>
+          <button type="button" id="reroll">다르게 뽑기</button>
+        </div>
+      </div>
+      <p id="pickError" class="error" role="alert"></p>
+      <div class="actions">
+        <button type="button" id="cancel">취소</button>
+        <button type="submit" class="primary" id="sit">앉기</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="/cinema/cinema.js?v=1"></script>
+</body>
+</html>

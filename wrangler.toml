@@ -9,3 +9,8 @@ binding = "DB"
 database_name = "wow-raid"
 database_id = "5cf424a5-1614-4c87-b523-d1a998afd70d"
 preview_database_id = "5cf424a5-1614-4c87-b523-d1a998afd70d"
+
+# 상영관 영상 보관함(R2). 버킷이 없으면 배포가 실패하므로 먼저 만들어야 한다.
+[[r2_buckets]]
+binding = "CINEMA"
+bucket_name = "wow-raid-cinema"
