@@ -50,6 +50,11 @@ export async function onRequestGet({ env, request, waitUntil }) {
     "cache-control": "private, max-age=86400",
     etag: `"${video.prefix}"`,
   };
+  // &save=1 이 붙은 주소는 재생하지 않고 파일로 내려받게 한다.
+  if (url.searchParams.has("save")) {
+    const name = encodeURIComponent(video.name || `${video.id}.mp4`);
+    headers["content-disposition"] = `attachment; filename="video.mp4"; filename*=UTF-8''${name}`;
+  }
   if (range.partial) headers["content-range"] = `bytes ${range.start}-${range.end}/${video.size}`;
   return new Response(readable, { status: range.partial ? 206 : 200, headers });
 }
